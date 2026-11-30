@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { Check, ChevronRight, ClipboardList, History, ListChecks, Lock, MessageSquareText, Save, User } from "lucide-react";
+import { Check, ChevronRight, ClipboardList, History, ListChecks, Loader2, Lock, MessageSquareText, Save, Sparkles, User } from "lucide-react";
 import { api, type Json } from "../lib/api";
 import { fmtDate, riskLevel } from "../lib/format";
 import { PageHeader, Section, TASK_STATUS, Timeline } from "../components/ui";
@@ -17,6 +17,12 @@ export default function TaskDetail() {
   const [reply, setReply] = useState("");
   const [me, setMe] = useState<Json>(null);
   const [msg, setMsg] = useState("");
+  const [drafting, setDrafting] = useState(false);
+  async function aiDraft() {
+    setDrafting(true);
+    try { const r = await api.post(`/tasks/${id}/reply-draft`, { checklist, result_note: note }); setReply(r.draft); setMsg(r.model === "template" ? "AI를 쓸 수 없어 기본 틀로 초안을 만들었습니다." : "AI가 점검 결과로 회신 초안을 만들었습니다. 확인 후 고쳐서 보내세요."); }
+    catch (e) { setMsg((e as Error).message); } finally { setDrafting(false); }
+  }
   const load = () => api.get(`/tasks/${id}`).then((d) => { setT(d); setAssignee(d.assignee ?? ""); setChecklist(d.checklist); setNote(d.result_note ?? ""); setReply(d.citizen_reply ?? ""); });
   useEffect(() => { load(); api.get("/staff").then(setStaff); api.get("/auth/me").then(setMe); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -71,7 +77,10 @@ export default function TaskDetail() {
               className="mt-1 w-full resize-none rounded-xl bg-surf-1 px-3 py-2 text-[13px] ring-1 ring-outline-v outline-none focus:ring-navy-500" />
             <div className="mt-3 flex items-center justify-between">
               <span className="flex items-center gap-1.5 text-xs font-semibold text-navy-700"><MessageSquareText size={12} /> 시민 회신 (신고 조회 화면·알림으로 전달)</span>
-              <button onClick={() => setReply("신고해 주신 문제를 현장에서 확인하고 조치를 마쳤습니다. 같은 문제가 다시 생기면 언제든 신고해 주세요. 감사합니다.")} className="text-[11px] font-semibold text-navy-500 hover:underline">기본 문구 넣기</button>
+              <span className="flex items-center gap-3">
+                <button onClick={() => setReply("신고해 주신 문제를 현장에서 확인하고 조치를 마쳤습니다. 같은 문제가 다시 생기면 언제든 신고해 주세요. 감사합니다.")} className="text-[11px] font-semibold text-on-surf-v hover:underline">기본 문구 넣기</button>
+                <button onClick={aiDraft} disabled={drafting} className="flex items-center gap-1 rounded-full bg-sc px-3 py-1 text-[12px] font-bold text-on-sc">{drafting ? <Loader2 size={12} className="animate-spin" /> : <Sparkles size={12} />} AI 회신 초안</button>
+              </span>
             </div>
             <textarea value={reply} onChange={(e) => setReply(e.target.value)} rows={3} placeholder="시민이 이해하기 쉬운 말로 조치 결과를 안내하세요. 개인정보·내부 사정은 적지 마세요."
               className="mt-1 w-full resize-none rounded-xl bg-navy-50/50 px-3 py-2 text-[13px] ring-1 ring-navy-100 outline-none focus:ring-navy-500" />

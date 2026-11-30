@@ -15,7 +15,8 @@ import Login from "./admin/Login";
 import Security from "./admin/Security";
 import ClusterList from "./admin/ClusterList";
 import ClusterDetail from "./admin/ClusterDetail";
-import Precheck from "./admin/Precheck";
+import Simulation from "./admin/Simulation";
+import Automation from "./admin/Automation";
 import Policy from "./admin/Policy";
 import CitizenLayout from "./citizen/CitizenLayout";
 import CitizenHome from "./citizen/Home";
@@ -59,7 +60,9 @@ export default function App() {
         <Route path="clusters/:id" element={<ClusterDetail />} />
         <Route path="busan" element={<Busan />} />
         <Route path="security" element={<Security />} />
-        <Route path="precheck" element={<Precheck />} />
+        <Route path="simulation" element={<Simulation />} />
+        <Route path="automation" element={<Automation />} />
+        <Route path="precheck" element={<Navigate to="/admin/simulation" replace />} />
         <Route path="policy" element={<Policy />} />
       </Route>
       <Route path="/citizen" element={<CitizenLayout />}>

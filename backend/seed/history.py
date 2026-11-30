@@ -14,7 +14,7 @@ from datetime import datetime, timedelta
 from sqlalchemy import delete, select, text
 
 from app.db import SessionLocal
-from app.models import (ActionTask, AdminAction, AnalysisEvent, CitizenReport, IssueCluster, ReportClusterLink,
+from app.models import (ActionTask, AdminAction, AnalysisEvent, AutomationProposal, CitizenReport, IssueCluster, ReportClusterLink,
                         ReportPair)
 from app.routers.ops import cluster_check_items, members_of
 from app.services.linking import rebuild_clusters
@@ -34,7 +34,7 @@ def replay(db):
     # 예전 요약을 재사용하기 위해 보관 (제목·요약·원인·권고)
     old = {frozenset(members_of(db, c.id)): (c.title, c.summary, c.cause_hypothesis, c.recommendation)
            for c in db.scalars(select(IssueCluster))}
-    for t in (AnalysisEvent, ActionTask, AdminAction, ReportClusterLink, IssueCluster):
+    for t in (AnalysisEvent, ActionTask, AdminAction, AutomationProposal, ReportClusterLink, IssueCluster):
         db.execute(delete(t))
     db.execute(text("UPDATE report_pairs SET admin_override = NULL"))
     db.commit()

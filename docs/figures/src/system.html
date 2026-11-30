@@ -75,7 +75,7 @@
     <div class="zone old">
       <div class="zt">외부 데이터 (공공 OpenAPI 실시간 연동) <span class="tag t-old">기존</span></div>
       <div class="ext">
-        <div class="box"><b>기상청 단기예보</b><small>실황·24시간 강수 예보 → 강수 선제 점검</small></div>
+        <div class="box"><b>기상청 단기예보</b><small>실황·24시간 강수 예보 → 재난 시뮬레이션·강우 대비 자율 운용</small></div>
         <div class="box"><b>부산시 민원 통계 4종</b><small>통합·국민신문고·120·상담 → 기준선·정책 리포트</small></div>
         <div class="box"><b>VWorld 지도·주소</b><small>배경지도, 주소 검색·좌표 변환</small></div>
         <div class="box dash"><b>시설물 대장</b><small>빗물받이·맨홀·가로등 (실증 시 강서구·사업시행자)</small></div>
@@ -118,7 +118,8 @@
         <div class="step"><span class="num ai">3</span><div><b>의미 임베딩·유사 검색</b> <span class="model">임베딩 + pgvector</span><br>표현이 달라도 같은 뜻의 신고 찾기</div></div>
         <div class="step"><span class="num">4</span><div><b>연결 후보 선정</b> <span class="model" style="color:#0f3d5c">PostGIS</span><br>400m·14일 이내, 같은 원인일 수 있는 유형 조합 → 규칙 점수</div></div>
         <div class="step"><span class="num ai">5</span><div><b>AI 연관 판단</b> <span class="model">LLM</span><br>공통 원인 가능성·확신도·근거 → 약한 연결 제거</div></div>
-        <div class="step"><span class="num">6</span><div><b>이상징후 그룹·위험도·대응 권고</b><br>요인별 위험 점수, 원인 추정, 점검 항목, 담당 부서 · 강수 선제 점검 · 정책 수요 리포트</div></div>
+        <div class="step"><span class="num">6</span><div><b>이상징후 그룹·위험도·대응 권고</b><br>요인별 위험 점수, 원인 추정, 점검 항목, 담당 부서 · 정책 수요 리포트</div></div>
+        <div class="step"><span class="num">7</span><div><b>디지털트윈 시뮬레이션 · AI 자율 운용</b> <span class="model" style="color:#0f3d5c">승인형</span><br>재난(집중호우)·교통(공사·통제) 영향 구역 산정 → 조건 충족 시 업무·회신 초안 생성, 담당자 승인 후 실행</div></div>
       </div>
       <div class="shield">AI 공급자 전환 구조(LLM_PROVIDER) — 공공 도입 시 국내 리전·내부 설치형 모델로 교체 가능 · 모든 결과는 '후보'로 제시, 관리자 판단이 AI보다 우선</div>
     </div>
@@ -135,14 +136,15 @@
         <div class="col" style="gap:6px">
           <div class="box"><b>통합현황 · 지도관제 · 신고관리</b><small>신고·이상징후·조치 현황, 레이어 지도, 사진·유형 확인</small></div>
           <div class="box"><b>AI 분석결과 · 이상징후 · 위험도 · 대응권고</b><small>연결 근거 공개, 점수 요인, 점검 항목</small></div>
-          <div class="box"><b>업무처리 · 분석이력 · 연계·보안</b><small>담당자 배정·상태, 판단 이력, 감사 기록</small></div>
+          <div class="box"><b>디지털트윈 시뮬레이션 · AI 자율 운용</b><small>재난·교통 시나리오, 업무 초안 승인·반려</small></div>
+          <div class="box"><b>업무처리 · 분석이력 · 연계·보안</b><small>담당자 배정·상태, AI 회신 초안, 판단 이력, 감사 기록</small></div>
           <div class="box"><b>로그인·역할 권한</b><small>관리자 / 담당자(본인 업무만)</small></div>
         </div>
       </div>
       <div class="zone old">
         <div class="zt">도시 인프라 연계 <span class="tag t-old">기존 · API</span></div>
         <div class="col" style="gap:6px">
-          <div class="box"><b>디지털도시 플랫폼 · 디지털트윈</b><small>이상징후·신고 GeoJSON 레이어 제공</small></div>
+          <div class="box"><b>디지털도시 플랫폼 · 디지털트윈</b><small>이상징후·신고·시뮬레이션 결과 GeoJSON 레이어 제공</small></div>
           <div class="box"><b>메신저 경보 (웹훅)</b><small>고위험 이상징후 발생 즉시 전송</small></div>
           <div class="box dash"><b>문자·알림톡 대행사</b><small>실증 시 연동 (시제품은 발송 기록)</small></div>
         </div>

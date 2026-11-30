@@ -107,10 +107,11 @@ const pages = [
   ["admin-10-tasks", "/admin/tasks", true],                                // 업무처리
   ["admin-11-task-detail", `/admin/tasks/${task.id}`, true],               // 업무 상세
   ["admin-12-history", "/admin/history", false],                           // 분석이력
-  ["admin-13-precheck", "/admin/precheck", true],                          // 강수 선제 점검
+  ["admin-13-simulation", "/admin/simulation", true],                      // 디지털트윈 시뮬레이션 (집중호우 50mm)
   ["admin-14-policy", "/admin/policy", true],                              // 정책 수요 리포트
   ["admin-15-busan", "/admin/busan", true],                                // 부산 민원 동향 (실데이터)
   ["admin-16-security", "/admin/security", true],                          // 연계·보안
+  ["admin-17-automation", "/admin/automation", true],                      // AI 자율 운용 (시뮬레이션 초안 승인 대기)
 ];
 for (const [name, path, full] of pages) {
   await p.goto(`${BASE}${path}`);
@@ -119,7 +120,26 @@ for (const [name, path, full] of pages) {
     await p.locator("tbody tr").first().click();
     await p.evaluate(() => window.scrollTo(0, 0));
   }
+  if (name === "admin-11-task-detail") {  // 점검 항목 일부 체크 → AI 시민 회신 초안
+    const boxes = p.locator("label:has(input[type=checkbox])");
+    await boxes.first().waitFor();
+    for (let i = 0, n = 0; i < (await boxes.count()) && n < 3; i++) {
+      if (!(await boxes.nth(i).locator("input").isChecked())) { await boxes.nth(i).click(); n++; }
+    }
+    await p.getByRole("button", { name: /AI 회신 초안/ }).click();
+    await p.getByText(/회신 초안을 만들었습니다|기본 틀로/).waitFor({ timeout: 30000 });
+    await p.evaluate(() => window.scrollTo(0, 0));
+  }
+  if (name === "admin-17-automation") await p.getByText(/AI 제안 #/).first().waitFor({ timeout: 10000 }).catch(() => {});
   await shot(p, name, { full });
+  if (name === "admin-13-simulation") {  // 교통 시나리오 → AI 자율 운용 업무 초안 생성
+    await p.getByRole("button", { name: /교통/ }).click();
+    await p.getByRole("button", { name: /전면 통제/ }).click();
+    await p.getByText(/영향 반경 1100m/).waitFor();
+    await p.getByRole("button", { name: /업무 초안 만들기/ }).click();
+    await p.getByText(/업무 초안 [0-9]+건/).waitFor();
+    await shot(p, "admin-13b-simulation-traffic", { full: true });
+  }
   if (name === "admin-01-overview") {  // 경보 센터
     await p.getByTitle("경보").click();
     await p.getByText(/^경보 [0-9]+건/).waitFor();

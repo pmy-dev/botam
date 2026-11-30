@@ -56,6 +56,8 @@ export const EVENT_STYLE: Record<string, { color: string; icon: string }> = {
   task_assigned: { color: "#0891b2", icon: "👤" }, task_status: { color: "#16a34a", icon: "✓" },
   report_status: { color: "#7c3aed", icon: "●" },
   cluster_merged: { color: "#0f766e", icon: "⊕" }, cluster_split: { color: "#b45309", icon: "⊘" },
+  automation_proposed: { color: "#006a6a", icon: "🤖" }, automation_approved: { color: "#16a34a", icon: "✔" },
+  automation_rejected: { color: "#64748b", icon: "✕" },
 };
 
 const STATUS_KO: Record<string, string> = { candidate: "검토 필요", confirmed: "연관 인정", resolved: "조치 완료", false_positive: "오탐 처리" };
@@ -70,7 +72,10 @@ export function eventText(e: { event: string; detail: Record<string, unknown>; r
     case "cluster_dissolved": return "연결이 약해져 그룹 해체";
     case "ai_summarized": return `AI 요약·원인 추정·권고 갱신`;
     case "status_changed": return `상태 ${STATUS_KO[d.before as string] ?? d.before} → ${STATUS_KO[d.after as string] ?? d.after}${d.note ? ` · ${d.note}` : ""}`;
-    case "task_created": return `현장 점검 요청 · ${d.department ?? ""}`;
+    case "task_created": return `현장 점검 요청 · ${d.department ?? ""}${d.via ? ` (${d.via})` : ""}`;
+    case "automation_proposed": return `[${d.rule_name}] 업무 초안 생성 · ${d.reason ?? ""}`;
+    case "automation_approved": return `[${d.rule_name}] 초안 승인 → 업무 #${d.task_id}`;
+    case "automation_rejected": return `[${d.rule_name}] 초안 반려${d.note ? ` · ${d.note}` : ""}`;
     case "task_assigned": return `담당자 지정 · ${d.assignee}`;
     case "task_status": return `업무 ${d.before} → ${d.after}${d.note ? ` · ${d.note}` : ""}`;
     case "report_status": return `신고 상태 ${d.before} → ${d.after}`;

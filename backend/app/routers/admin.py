@@ -17,6 +17,7 @@ from ..db import get_db
 from ..llm import ai
 from ..models import (ActionTask, AdminAction, AnalysisEvent, CitizenReport, Facility, IssueCluster, PolicyReport,
                       ReportClusterLink, ReportPair)
+from ..services import simulation
 from ..services import linking, notify, weather
 from ..auth import require_admin
 from ..models import AdminUser
@@ -374,46 +375,10 @@ def get_weather():
 
 @router.get("/precheck")
 def precheck(rain_mm: float | None = None, db: Session = Depends(get_db)):
-    """강수 시나리오(시간당 mm)별 사전 점검 대상 구역. rain_mm 가 없으면 기상청 예보의 24시간 강수량 사용."""
-    w = weather.current_and_forecast()
-    source = "scenario"
-    if rain_mm is None:
-        rain_mm = (w or {}).get("rain_24h_mm", 0.0)
-        source = "forecast"
-    level = "heavy" if rain_mm >= 30 else "moderate" if rain_mm >= 10 else "light" if rain_mm > 0 else "none"
-    min_score = {"heavy": 0, "moderate": 25, "light": 45, "none": 999}[level]
-
-    spots = []
-    for c in db.scalars(select(IssueCluster).where(IssueCluster.status != "false_positive")):
-        ids = _members(db, c.id)
-        rows = db.execute(select(CitizenReport.category, CitizenReport.title, CitizenReport.description)
-                          .where(CitizenReport.id.in_(ids))).all()
-        drain_n = sum(1 for r in rows if r.category in DRAINAGE_CATS)
-        rain_words = sum(1 for r in rows if any(k in r.title + r.description for k in ("비", "빗물", "물이 고", "침수", "역류")))
-        if drain_n == 0 and rain_words == 0:
-            continue
-        b = _cluster_brief(db, c)
-        fac = [f for f in linking._nearby_facilities(db, b["lng"], b["lat"], c.radius_m)
-               if f["kind"] in ("storm_drain", "manhole")]
-        reasons = [f"과거 배수·침수 관련 신고 {drain_n + rain_words}건 연결"]
-        score = min(drain_n * 12 + rain_words * 6, 60)
-        if fac:
-            score += min(len(fac) * 5, 20)
-            reasons.append(f"반경 내 빗물받이·맨홀 {len(fac)}개")
-        if any(k in " ".join(r.description for r in rows) for k in ("아이", "어르신", "유모차", "학교", "늙은이")):
-            score += 10
-            reasons.append("취약 이용자(어린이·고령자) 통행 언급")
-        if c.status == "resolved":
-            score -= 15
-            reasons.append("이전에 조치 완료 (재발 여부 확인)")
-        if score < min_score:
-            continue
-        spots.append({"cluster_id": c.id, "title": c.title, "lat": b["lat"], "lng": b["lng"],
-                      "radius_m": max(c.radius_m, 60), "score": score,
-                      "priority": "상" if score >= 50 else "중" if score >= 30 else "하",
-                      "reasons": reasons, "check_facilities": fac[:6], "status": c.status})
-    spots.sort(key=lambda s: -s["score"])
-    return {"rain_mm": rain_mm, "level": level, "source": source, "weather": w, "spots": spots}
+    """강수 시나리오별 사전 점검 구역 (디지털트윈 시뮬레이션 /simulation 의 재난 시나리오와 같은 엔진)."""
+    res = simulation.simulate_rain(db, rain_mm)
+    return {"rain_mm": res["params"]["rain_mm"], "level": res["params"]["level"], "source": res["params"]["source"],
+            "weather": res["weather"], "spots": res["zones"]}
 
 
 # ------------------------------------------------------------------ 정책 수요 리포트

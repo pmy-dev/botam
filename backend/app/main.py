@@ -7,7 +7,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from .auth import current_user, seed_users
 from .config import settings
 from .db import SessionLocal, init_db
-from .routers import admin, auth_routes, busan, geo, ops, public, reports, security
+from .routers import admin, auth_routes, automation, busan, geo, ops, public, reports, security
+from .services import automation as automation_svc
 from .services import retention
 
 
@@ -22,9 +23,22 @@ async def lifespan(app: FastAPI):
             await asyncio.to_thread(lambda: retention.run(SessionLocal()))
             await asyncio.sleep(24 * 3600)
 
-    task = asyncio.create_task(daily_retention())
+    async def automation_loop():  # 30분마다 AI 자율 운용 규칙 점검 (업무 초안 생성, 승인은 담당자)
+        await asyncio.sleep(60)
+        while True:
+            def tick():
+                with SessionLocal() as db:
+                    automation_svc.run(db)
+            try:
+                await asyncio.to_thread(tick)
+            except Exception as e:  # noqa: BLE001 — 주기 작업이 서버를 멈추지 않게
+                print("automation run failed:", e)
+            await asyncio.sleep(30 * 60)
+
+    tasks = [asyncio.create_task(daily_retention()), asyncio.create_task(automation_loop())]
     yield
-    task.cancel()
+    for t in tasks:
+        t.cancel()
 
 
 app = FastAPI(title="CITY SIGNAL AI", lifespan=lifespan)
@@ -48,6 +62,7 @@ app.include_router(admin.router, dependencies=login_required)
 app.include_router(ops.router, dependencies=login_required)
 app.include_router(busan.router, dependencies=login_required)
 app.include_router(security.router, dependencies=login_required)
+app.include_router(automation.router, dependencies=login_required)
 
 
 @app.get("/api/health")

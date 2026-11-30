@@ -238,3 +238,32 @@ class AiLog(Base):
     ok: Mapped[bool] = mapped_column(Boolean, default=True)
     detail: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class AutomationRule(Base):
+    """AI 자율 운용 규칙 (켜고 끄기 + 기준값). 규칙 정의는 services/automation.py 의 RULES."""
+
+    __tablename__ = "automation_rules"
+
+    key: Mapped[str] = mapped_column(String(40), primary_key=True)
+    enabled: Mapped[bool] = mapped_column(Boolean, default=True)
+    params: Mapped[dict] = mapped_column(JSON, default=dict)
+
+
+class AutomationProposal(Base):
+    """AI 자율 운용이 만든 업무 초안. 담당자가 승인해야 실제 현장 점검 업무가 된다."""
+
+    __tablename__ = "automation_proposals"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    rule: Mapped[str] = mapped_column(String(40), index=True)
+    cluster_id: Mapped[int] = mapped_column(Integer, index=True)
+    title: Mapped[str] = mapped_column(String(200))
+    reason: Mapped[str] = mapped_column(Text)
+    payload: Mapped[dict] = mapped_column(JSON, default=dict)  # department, priority, due_hours, checklist, scenario
+    status: Mapped[str] = mapped_column(String(12), default="pending", index=True)  # pending/approved/rejected
+    decided_by: Mapped[str | None] = mapped_column(String(50))
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    note: Mapped[str | None] = mapped_column(Text)
+    task_id: Mapped[int | None] = mapped_column(Integer)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

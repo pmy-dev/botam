@@ -25,6 +25,7 @@ EVENT_LABELS = {
     "status_changed": "상태 변경", "task_created": "현장 점검 요청", "task_assigned": "담당자 지정",
     "task_status": "업무 상태 변경", "report_status": "신고 상태 변경",
     "cluster_merged": "그룹 병합", "cluster_split": "그룹 분리",
+    "automation_proposed": "AI 자율 운용 제안", "automation_approved": "자율 운용 제안 승인", "automation_rejected": "자율 운용 제안 반려",
 }
 TASK_STATUS = {"requested": "요청", "assigned": "담당자 배정", "in_progress": "처리 중", "done": "완료"}
 
@@ -155,6 +156,32 @@ def update_task(task_id: int, body: TaskUpdate, db: Session = Depends(get_db), u
                     r.status = "in_progress"
     db.commit()
     return _task_dict(db, t)
+
+
+@router.post("/tasks/{task_id}/reply-draft")
+def reply_draft(task_id: int, body: TaskUpdate, db: Session = Depends(get_db), user: AdminUser = Depends(current_user)):
+    """점검 결과(체크한 항목·내부 메모)로 시민 회신 초안 작성. 담당자가 고쳐서 보낸다."""
+    from ..llm import ai
+    from ..models import AiLog
+    from ..config import settings
+    t = db.get(ActionTask, task_id)
+    if not t:
+        raise HTTPException(404)
+    c = db.get(IssueCluster, t.cluster_id)
+    checklist = body.checklist if body.checklist is not None else (t.checklist or [])
+    done = [i["item"] for i in checklist if i.get("done")]
+    ids = members_of(db, t.cluster_id)
+    cats = [CATEGORIES[k] for k in cluster_categories(db, ids)]
+    try:
+        res = ai.draft_reply({"문제": c.title if c else "", "신고 유형": cats, "묶인 신고 수": len(ids), "담당 부서": t.department,
+                              "완료한 점검 항목": done, "현장 메모(내부)": body.result_note if body.result_note is not None else (t.result_note or "")})
+        db.add(AiLog(provider=settings.llm_provider, model=res.model, purpose="reply_draft", cluster_id=t.cluster_id, request_id=res.request_id))
+        db.commit()
+        return {"draft": res.data["reply"], "model": res.model}
+    except ai.LlmUnavailable:
+        did = f" 현장에서 {', '.join(done[:3])} 등을 확인했습니다." if done else ""
+        return {"draft": f"신고해 주신 '{c.title if c else '문제'}'와 관련해 {t.department}에서 현장 점검을 진행했습니다.{did} "
+                         "같은 문제가 다시 생기면 언제든 신고해 주세요. 감사합니다.", "model": "template"}
 
 
 # ------------------------------------------------------------------ 분석이력

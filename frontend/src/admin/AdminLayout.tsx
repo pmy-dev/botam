@@ -1,7 +1,7 @@
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import {
-  BarChart3, BrainCircuit, CloudRain, FileBarChart2, Gauge, History, Inbox, LayoutDashboard, LockKeyhole, LogOut, Map, Radar,
+  BarChart3, Bot, BrainCircuit, Boxes, FileBarChart2, Gauge, History, Inbox, LayoutDashboard, LockKeyhole, LogOut, Map, Radar,
   Search, ShieldAlert, Sparkles, Wrench,
 } from "lucide-react";
 import { api, type Json } from "../lib/api";
@@ -20,13 +20,14 @@ const NAV = [
     { to: "/admin/response", label: "대응권고", icon: ShieldAlert },
   ] },
   { group: "처리", items: [
+    { to: "/admin/automation", label: "AI 자율 운용", icon: Bot },
     { to: "/admin/tasks", label: "업무처리", icon: Wrench },
     { to: "/admin/history", label: "분석이력", icon: History },
     { to: "/admin/security", label: "연계·보안", icon: LockKeyhole },
   ] },
   { group: "분석 도구", items: [
     { to: "/admin/busan", label: "부산 민원 동향", icon: BarChart3 },
-    { to: "/admin/precheck", label: "강수 선제 점검", icon: CloudRain },
+    { to: "/admin/simulation", label: "디지털트윈 시뮬레이션", icon: Boxes },
     { to: "/admin/policy", label: "정책 수요 리포트", icon: FileBarChart2 },
   ] },
 ];
@@ -47,20 +48,20 @@ export default function AdminLayout() {
     <div className="flex min-h-full bg-surf">
       <div className="w-[256px] shrink-0 bg-surf-1">
         <aside className="sticky top-0 flex h-screen flex-col px-3 pb-3">
-          <div className="flex items-center gap-2.5 px-3 pb-3 pt-5">
+          <div className="flex items-center gap-2.5 px-3 pb-2 pt-4">
             <div className="grid h-10 w-10 place-items-center rounded-2xl bg-navy-800 text-white"><img src="/icon.svg" className="h-10 w-10" alt="" /></div>
             <div>
               <div className="text-[15px] font-extrabold tracking-tight text-on-surf">CITY SIGNAL AI</div>
               <div className="text-[11px] text-on-surf-v">에코델타시티 도시행정 AX</div>
             </div>
           </div>
-          <nav className="flex-1 space-y-2 overflow-auto">
+          <nav className="flex-1 space-y-1 overflow-auto">
             {NAV.map((g) => (
               <div key={g.group}>
-                <div className="px-4 pb-1 pt-2 text-[11px] font-bold text-on-surf-v">{g.group}</div>
+                <div className="px-4 pb-0.5 pt-1.5 text-[11px] font-bold text-on-surf-v">{g.group}</div>
                 {g.items.map(({ to, label, icon: Icon, end }) => (
                   <NavLink key={to} to={to} end={end}
-                    className={({ isActive }) => `flex h-11 items-center gap-3 rounded-full px-4 text-[14px] font-semibold transition ${
+                    className={({ isActive }) => `flex h-10 items-center gap-3 rounded-full px-4 text-[14px] font-semibold transition ${
                       isActive ? "bg-sc text-on-sc" : "text-on-surf-v hover:bg-surf-3"}`}>
                     <Icon size={19} strokeWidth={2} /> {label}
                   </NavLink>

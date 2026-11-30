@@ -134,6 +134,11 @@ def alerts(db: Session = Depends(get_db), user: AdminUser = Depends(current_user
             out.append({"level": "info", "kind": e.event,
                         "text": ("새 이상징후 그룹 발견 · " if e.event == "cluster_created" else "새 신고가 이상징후에 합류 · ") + c.title,
                         "link": f"/admin/clusters/{c.id}", "at": e.created_at})
+    from ..models import AutomationProposal
+    pend = db.scalars(select(AutomationProposal).where(AutomationProposal.status == "pending")).all()
+    if pend and user.role == "admin":
+        out.append({"level": "mid", "kind": "automation", "text": f"AI 자율 운용 업무 초안 {len(pend)}건 승인 대기",
+                    "link": "/admin/automation", "at": max(p.created_at for p in pend)})
     order = {"high": 0, "mid": 1, "info": 2}
     out.sort(key=lambda a: order[a["level"]])
     return {"count": len(out), "items": out[:20], "webhook": bool(settings.alert_webhook_url)}

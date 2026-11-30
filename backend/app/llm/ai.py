@@ -14,7 +14,7 @@ from . import claude, openai_chat
 from ..services.privacy import mask_pii
 from .types import LlmResult, LlmUnavailable
 
-__all__ = ["LlmResult", "LlmUnavailable", "structure_report", "judge_relation", "summarize_cluster", "call_json"]
+__all__ = ["LlmResult", "LlmUnavailable", "structure_report", "judge_relation", "summarize_cluster", "draft_reply", "call_json"]
 
 
 def call_json(system: str, user: str, schema: dict, effort: str = "low", max_tokens: int = 4000) -> LlmResult:
@@ -121,3 +121,25 @@ def summarize_cluster(reports: list[dict], context: dict) -> LlmResult:
         f"<주변 맥락>{json.dumps(context, ensure_ascii=False)}</주변 맥락>"
     )
     return call_json(_CLUSTER_SYSTEM, user, _CLUSTER_SCHEMA, effort="low", max_tokens=4000)
+
+
+# ---------------------------------------------------------------- 4. 시민 회신 초안
+
+_REPLY_SCHEMA = {
+    "type": "object",
+    "properties": {"reply": {"type": "string", "description": "시민에게 보낼 회신 (2~4문장)"}},
+    "required": ["reply"],
+    "additionalProperties": False,
+}
+
+_REPLY_SYSTEM = (
+    "당신은 지자체 담당 부서가 시민 신고에 보내는 처리 결과 회신을 쓰는 공무원입니다. "
+    "제공된 '완료한 점검 항목'과 '현장 메모'에 있는 사실만 쓰고, 하지 않은 조치나 일정을 약속하지 마세요. "
+    "시민이 이해하기 쉬운 말로 2~4문장, 정중한 존댓말로 씁니다. 담당자 이름·연락처·내부 사정·예산·다른 시민 정보는 쓰지 않습니다. "
+    "마지막 문장은 같은 문제가 다시 생기면 신고해 달라는 안내로 끝냅니다."
+)
+
+
+def draft_reply(info: dict) -> LlmResult:
+    info = {k: (mask_pii(v) if isinstance(v, str) else v) for k, v in info.items()}
+    return call_json(_REPLY_SYSTEM, json.dumps(info, ensure_ascii=False), _REPLY_SCHEMA, "low", 800)

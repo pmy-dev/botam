@@ -203,8 +203,10 @@ let ticked = 0;
 for (let i = 0; i < n && ticked < 4; i++) {
   if (!(await boxes.nth(i).locator("input").isChecked())) { await click(boxes.nth(i), 350); ticked++; }
 }
-await cap("현장 확인 후 <b>시민에게 보낼 회신</b> 작성 (내부 기록과 분리) → 점검 완료", 300);
-await click(page.getByRole("button", { name: "기본 문구 넣기" }), 1200);
+await cap("<b>AI 회신 초안</b> · 체크한 점검 항목과 현장 메모에 있는 사실만으로 시민 회신문 작성 → 담당자 확인 후 완료", 300);
+await click(page.getByRole("button", { name: /AI 회신 초안/ }), 300);
+await page.getByText(/회신 초안을 만들었습니다|기본 틀로/).waitFor({ timeout: 30000 }).catch(() => {});
+await sleep(3800);
 await click(page.getByRole("button", { name: "점검 완료" }), 2600);
 await cap("완료 처리하면 묶인 신고 전체가 <b>'처리 완료'</b>로 바뀌고, 알림을 신청한 시민에게 결과가 발송됩니다", 3500);
 
@@ -223,7 +225,27 @@ await go("/admin/policy");
 await cap("반복되는 문제는 <b>정책 수요 리포트</b>로 · 부산시 실제 민원 통계와 비교해 예산·정책 근거로 활용", 4000);
 await smoothScroll(600, 1800); await sleep(2500);
 
-// =========================================================== 5. 아웃트로
+// =========================================================== 5. 디지털트윈 시뮬레이션 → AI 자율 운용
+await go("/admin/simulation");
+await cap("<b>디지털트윈 시뮬레이션</b> · 집중호우 시간당 50mm가 오면 어디가 먼저 위험한가 (기상청 예보 실시간 연동)", 4500);
+await cap("영향 구역·관련 시설물·예상 점검 시간과 <b>AI 권고 사전 조치</b> · 산정 기준과 가정도 함께 공개", 3500);
+await click(page.getByRole("button", { name: /교통/ }), 600);
+await click(page.getByRole("button", { name: /전면 통제/ }), 1200);
+await page.getByText(/영향 반경 1100m/).waitFor().catch(() => {});
+await cap("교통 시나리오 · 공사 구간 <b>전면 통제·우회</b> 시 통학로·보행 위험 구역과 CCTV·가로등 확인", 4000);
+await cap("결과를 <b>AI 자율 운용</b>으로 · 업무가 없는 위험 구역에 사전 조치 업무 초안 생성", 300);
+await click(page.getByRole("button", { name: /업무 초안 만들기/ }), 1800);
+await click(page.getByRole("link", { name: "AI 자율 운용에서 승인" }), 300);
+await page.waitForLoadState("networkidle").catch(() => {});
+await sleep(800);
+await cap("<b>AI 자율 운용</b> · AI는 초안만 만들고 담당자가 승인해야 업무가 됩니다 (30분마다 규칙 자동 점검)", 4000);
+const ap = page.getByRole("button", { name: /승인 → 업무 생성/ }).first();
+if (await ap.count()) {
+  await click(ap, 2500);
+  await cap("승인하면 현장 점검 업무가 생성되고, 제안·승인·반려는 모두 <b>분석이력</b>에 기록됩니다", 3500);
+}
+
+// =========================================================== 6. 아웃트로
 await page.setContent(card("CITY SIGNAL AI",
   "AI는 연결과 근거를 제시하고, 판단은 담당자가 합니다.<br>시민 신고가 현장 조치와 정책으로 이어지는 도시 행정 AX",
   "가상 신고 236건 기준 연결 정밀도 1.00 · 재현율 0.88 (실증 단계에서 실제 신고로 재측정 예정)"), { waitUntil: "load" });
