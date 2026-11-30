@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1600px; font-family: "Pretendard Variable", Pretendard, sans-serif; color: #0f172a; background: #fff; padding: 36px 40px 30px; }
+  h1 { font-size: 30px; font-weight: 800; letter-spacing: -0.5px; color: #0f3d5c; }
+  .sub { margin-top: 4px; font-size: 15px; color: #64748b; }
+  .flow { margin-top: 28px; display: grid; grid-template-columns: repeat(6, 1fr); gap: 0; align-items: stretch; }
+  .stage { position: relative; padding: 0 10px; }
+  .card { height: 100%; border-radius: 18px; padding: 18px 16px; background: #eef5fa; border: 2px solid #0f3d5c; display: flex; flex-direction: column; }
+  .card.ai { background: #ecfdf8; border-color: #109a84; }
+  .card.human { background: #fff7ed; border-color: #ea580c; }
+  .stage:not(:last-child)::after { content: ""; position: absolute; right: -9px; top: 46px; border-left: 16px solid #0f3d5c; border-top: 11px solid transparent; border-bottom: 11px solid transparent; z-index: 2; }
+  .k { font-size: 12px; font-weight: 800; color: #0f3d5c; letter-spacing: .5px; }
+  .ai .k { color: #109a84; } .human .k { color: #ea580c; }
+  .t { margin-top: 4px; font-size: 19px; font-weight: 800; }
+  .big { margin-top: 12px; font-size: 38px; font-weight: 800; color: #0f3d5c; line-height: 1; }
+  .big small { font-size: 15px; color: #64748b; font-weight: 700; margin-left: 3px; }
+  .ai .big { color: #109a84; } .human .big { color: #ea580c; }
+  .cap { margin-top: 4px; font-size: 12.5px; color: #64748b; }
+  ul { margin-top: 12px; padding-left: 16px; font-size: 13px; line-height: 1.55; color: #334155; }
+  .bar { margin-top: 30px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  .panel { border-radius: 18px; border: 1px solid #dbe4ec; padding: 18px 20px; }
+  .panel h3 { font-size: 16px; font-weight: 800; color: #0f3d5c; margin-bottom: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { padding: 7px 6px; border-bottom: 1px solid #eef2f6; text-align: left; }
+  th { color: #64748b; font-size: 12px; font-weight: 700; }
+  td.n { text-align: right; font-weight: 700; }
+  .good { color: #109a84; } .bad { color: #dc2626; }
+  .formula { font-size: 15px; font-weight: 700; color: #0f172a; background: #f8fafc; border-radius: 12px; padding: 12px 14px; line-height: 1.6; }
+  .formula span { color: #0f3d5c; }
+  .note { margin-top: 18px; font-size: 12.5px; color: #64748b; }
+</style>
+</head>
+<body>
+  <h1>AI 연관 분석 흐름 — 흩어진 신고가 '이상징후'가 되기까지</h1>
+  <div class="sub">규칙으로 후보를 좁히고, AI가 원인 관계를 판단하며, 사람이 최종 결정합니다. 숫자는 시제품 가상 데이터(에코델타시티 범위 신고 237건) 처리 결과입니다.</div>
+
+  <div class="flow">
+    <div class="stage"><div class="card">
+      <div class="k">STEP 1 · 접수</div><div class="t">시민 신고</div>
+      <div class="big">237<small>건</small></div><div class="cap">가능한 신고 쌍 27,966개</div>
+      <ul><li>사진 가림·개인정보 마스킹</li><li>LLM 구조화: 유형·시설·증상·위험</li><li>텍스트 임베딩 저장</li></ul>
+    </div></div>
+    <div class="stage"><div class="card">
+      <div class="k">STEP 2 · 후보 선정</div><div class="t">공간·시간·유형 필터</div>
+      <div class="big">220<small>쌍</small></div><div class="cap">전체 쌍의 0.8%만 남김</div>
+      <ul><li>400m 이내 (PostGIS)</li><li>14일 이내</li><li>같은 원인일 수 있는 유형 조합</li></ul>
+    </div></div>
+    <div class="stage"><div class="card">
+      <div class="k">STEP 3 · 규칙 점수</div><div class="t">AI 판단 대상 선별</div>
+      <div class="big">154<small>쌍</small></div><div class="cap">규칙 점수 0.5 이상</div>
+      <ul><li>의미 유사도 0.45</li><li>거리 0.20 · 시간 0.15</li><li>유형 호환 0.20</li></ul>
+    </div></div>
+    <div class="stage"><div class="card ai">
+      <div class="k">STEP 4 · AI 판단</div><div class="t">공통 원인 관계</div>
+      <div class="big">87<small>쌍</small></div><div class="cap">연관 있음·확신도 0.6 이상</div>
+      <ul><li>LLM이 원인 관계·근거 작성</li><li>연관 없음 38 · 판단 보류 28</li><li>한 쌍으로만 이어진 약한 연결 제거 → 83쌍</li></ul>
+    </div></div>
+    <div class="stage"><div class="card">
+      <div class="k">STEP 5 · 그룹화</div><div class="t">이상징후 그룹</div>
+      <div class="big">16<small>개</small></div><div class="cap">신고 62건이 연결됨</div>
+      <ul><li>요인별 위험 점수 0~100</li><li>원인 추정·권고·점검 항목</li><li>담당 부서 추천</li></ul>
+    </div></div>
+    <div class="stage"><div class="card human">
+      <div class="k">STEP 6 · 사람의 결정</div><div class="t">관리자 판단·조치</div>
+      <div class="big">✓</div><div class="cap">AI 결과는 '후보'</div>
+      <ul><li>연관 인정·오탐·병합·분리</li><li>현장 점검 업무·시민 회신</li><li>판단은 재분석 후에도 유지, 이력 기록</li></ul>
+    </div></div>
+  </div>
+
+  <div class="bar">
+    <div class="panel">
+      <h3>규칙 점수 (설명 가능한 1차 필터)</h3>
+      <div class="formula"><span>점수</span> = 0.45 × 의미 유사도<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;+ 0.20 × 거리 근접 + 0.15 × 시간 근접<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;+ 0.20 × 유형 호환</div>
+      <p class="note" style="margin-top:10px">유형 호환 예: 배수·침수 ↔ 보행 안전 0.8, 배수 ↔ 악취 0.6, 가로등 ↔ 보행 안전 0.7</p>
+    </div>
+    <div class="panel">
+      <h3>AI 판단을 더했을 때의 효과 (가상 데이터 시험)</h3>
+      <table>
+        <tr><th></th><th style="text-align:right">규칙만</th><th style="text-align:right">규칙 + AI</th></tr>
+        <tr><td>연결 정밀도</td><td class="n bad">0.71</td><td class="n good">1.00</td></tr>
+        <tr><td>연결 재현율</td><td class="n">0.93</td><td class="n">0.88</td></tr>
+        <tr><td>원인 다른 인접 신고 오연결</td><td class="n bad">10 / 12</td><td class="n good">0 / 12</td></tr>
+        <tr><td>연관 시나리오 탐지</td><td class="n">16 / 16</td><td class="n good">16 / 16</td></tr>
+      </table>
+    </div>
+    <div class="panel">
+      <h3>AI가 구분한 예 (실제 판단 결과 · 확신도)</h3>
+      <table>
+        <tr><td>가로등 여러 개 꺼짐 ↔ <b>가로등 추가 설치 요청</b></td><td class="n bad">연관 없음 96%</td></tr>
+        <tr><td>맨홀 근처 하수 냄새 ↔ <b>식당 고기 냄새</b></td><td class="n bad">연관 없음 97%</td></tr>
+        <tr><td>야간 공사 소음 ↔ <b>개 짖는 소리</b></td><td class="n bad">연관 없음 96%</td></tr>
+        <tr><td>공사장 앞 흙 쌓임 ↔ <b>빗물받이 막힘</b> (유형 다름)</td><td class="n good">연관 있음 89%</td></tr>
+        <tr><td>산책로 침수 ↔ <b>자전거도로 미끄럼</b> (유형 다름)</td><td class="n good">연관 있음 82%</td></tr>
+      </table>
+      <p class="note" style="margin-top:8px">거리·시간이 가까워도 원인이 다르면 묶지 않고, 유형이 달라도 원인이 같으면 묶습니다.</p>
+    </div>
+  </div>
+  <p class="note">※ 정답을 알고 만든 가상 데이터 기준 측정값이며, 확신도 기준값도 같은 데이터로 정했습니다. 실제 시민 신고에서의 성능은 실증 단계에서 담당자 판단 결과로 재측정합니다.</p>
+</body>
+</html>

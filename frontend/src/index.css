@@ -1,0 +1,72 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+/*
+ * 디자인 토큰
+ * - 관리자: Material 3 톤 팔레트 (seed #006A6A) — 시안 B + C(지도 관제)
+ * - 시민 앱: 친근한 공공 (미색 바탕, 청록·코랄·노랑) — 시안 D
+ * 기존 화면이 쓰던 navy·signal 이름을 새 팔레트에 연결해 전 화면에 한 번에 적용한다.
+ */
+@theme {
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, "Segoe UI", sans-serif;
+  /* M3 primary (청록) */
+  --color-navy-50: #e3f2f1;   /* surface tint */
+  --color-navy-100: #cce8e7;  /* secondary container */
+  --color-navy-500: #1b7f7e;
+  --color-navy-700: #004f4f;
+  --color-navy-800: #006a6a;  /* primary */
+  --color-navy-900: #002e2e;
+  --color-signal-300: #9cf1f0; /* primary container */
+  --color-signal-400: #6fd8d6;
+  --color-signal-500: #1ba39d;
+  --color-signal-600: #00807d;
+  /* M3 표면 */
+  --color-surf: #f4fbfa;
+  --color-surf-1: #eef5f4;
+  --color-surf-2: #e8efee;
+  --color-surf-3: #e3e9e9;
+  --color-outline: #6f7979;
+  --color-outline-v: #bec9c8;
+  --color-on-surf: #161d1d;
+  --color-on-surf-v: #3f4948;
+  --color-pc: #9cf1f0;       /* primary container */
+  --color-on-pc: #002020;
+  --color-sc: #cce8e7;       /* secondary container */
+  --color-on-sc: #051f1f;
+  --color-tc: #d3e4ff;       /* tertiary container */
+  --color-on-tc: #001c38;
+  --color-errc: #ffdad6;
+  --color-on-errc: #410002;
+  /* 시민 앱 (시안 D) */
+  --color-warm: #fbf7f1;
+  --color-warm-line: #efe8de;
+  --color-teal: #0f9d8a;
+  --color-teal-d: #0b6e61;
+  --color-teal-l: #d9f3ee;
+  --color-coral: #ff7a59;
+  --color-coral-l: #ffe8e0;
+  --color-sun: #ffc94a;
+  --color-sun-l: #fff4d6;
+  --color-ink: #1f2a2e;
+  --color-mute: #6b7a7e;
+}
+
+html, body, #root { height: 100%; }
+body { @apply bg-surf text-on-surf antialiased; font-feature-settings: "tnum"; }
+
+/* 카드: M3 elevated(흰 바탕 + 약한 그림자) */
+@utility card { @apply rounded-[20px] bg-white shadow-[0_1px_2px_rgba(0,32,32,0.08),0_2px_10px_-2px_rgba(0,32,32,0.06)]; }
+@utility card-filled { @apply rounded-[20px] bg-surf-2; }
+@utility card-outlined { @apply rounded-[20px] border border-outline-v bg-surf; }
+@utility chip { @apply inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-[11px] font-semibold; }
+@utility btn { @apply inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition active:scale-[0.98]; }
+@utility btn-primary { @apply btn bg-navy-800 text-white hover:bg-navy-700 hover:shadow-md; }
+@utility btn-ghost { @apply btn border border-outline bg-transparent text-navy-800 hover:bg-navy-50; }
+@utility btn-tonal { @apply btn bg-sc text-on-sc hover:shadow; }
+@utility label { @apply text-xs font-semibold text-on-surf-v; }
+@utility glass { @apply rounded-2xl bg-white/95 shadow-[0_8px_30px_-10px_rgba(0,32,32,0.35)] ring-1 ring-black/5 backdrop-blur; }
+
+.leaflet-container { font-family: inherit; background: #e8eef2; }
+.leaflet-div-icon.num-icon { background: transparent; border: none; }
+/* 고배율 화면에서 타일 경계에 생기는 가는 선 완화 */
+.leaflet-container img.leaflet-tile { mix-blend-mode: plus-lighter; }

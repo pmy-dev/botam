@@ -1,0 +1,81 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { ChevronRight, Download, ShieldCheck } from "lucide-react";
+import { api, type Json } from "../lib/api";
+
+/** 시민 홈 (시안 D · 친근한 공공) */
+export default function CitizenHome() {
+  const [s, setS] = useState<Json>(null);
+  const [installEvt, setInstallEvt] = useState<Json>(null);
+  const [installed, setInstalled] = useState(window.matchMedia?.("(display-mode: standalone)").matches);
+  useEffect(() => {
+    api.get("/public/stats").then(setS).catch(() => {});
+    const h = (e: Event) => { e.preventDefault(); setInstallEvt(e); };
+    window.addEventListener("beforeinstallprompt", h);
+    window.addEventListener("appinstalled", () => setInstalled(true));
+    return () => window.removeEventListener("beforeinstallprompt", h);
+  }, []);
+
+  return (
+    <div className="flex-1 px-5 pb-10 pt-6">
+      <div className="flex items-center gap-2">
+        <img src="/icon.svg" className="h-9 w-9 rounded-xl" alt="" />
+        <b className="text-[15px] text-ink">시티시그널</b>
+        <span className="ml-auto rounded-full bg-white px-3 py-1 text-[12px] font-bold text-mute ring-1 ring-warm-line">에코델타시티</span>
+      </div>
+      <div className="mt-6 text-[14px] text-mute">에코델타시티 주민님</div>
+      <h1 className="mt-1 text-[28px] font-extrabold leading-tight text-ink">불편한 곳이<br />있으셨나요? 🙋</h1>
+
+      <div className="relative mt-5 overflow-hidden rounded-[28px] bg-teal p-6 text-white">
+        <div className="absolute -bottom-12 -right-10 h-40 w-40 rounded-full bg-sun/90" />
+        <div className="absolute -top-6 right-16 h-16 w-16 rounded-full bg-white/20" />
+        <div className="relative text-[16px] font-extrabold">사진 한 장, 위치 한 번이면 끝!</div>
+        <div className="relative mt-1 text-[13px] opacity-90">회원가입 없이 1분이면 신고할 수 있어요</div>
+        <Link to="/citizen/new" className="relative mt-5 flex h-16 items-center justify-center gap-2 rounded-[22px] bg-white text-[18px] font-extrabold text-teal-d shadow-lg">📷 지금 신고하기</Link>
+      </div>
+
+      <div className="mt-3 grid grid-cols-2 gap-3">
+        <Link to="/citizen/lookup" className="rounded-[22px] bg-white p-4 ring-1 ring-warm-line">
+          <div className="text-[26px]">🔍</div><div className="mt-1 font-extrabold text-ink">내 신고 조회</div><div className="text-[12px] text-mute">처리 상황 보기</div>
+        </Link>
+        <Link to="/citizen/new" className="rounded-[22px] bg-coral-l p-4">
+          <div className="text-[26px]">🤝</div><div className="mt-1 font-extrabold text-ink">나도 겪었어요</div><div className="text-[12px] text-mute">근처 같은 불편에 힘 보태기</div>
+        </Link>
+      </div>
+
+      {s && (
+        <div className="mt-3 rounded-[22px] bg-white p-4 ring-1 ring-warm-line">
+          <div className="font-extrabold text-ink">🎉 우리 동네 신고 현황 <span className="text-[12px] font-semibold text-mute">최근 60일</span></div>
+          <div className="mt-3 grid grid-cols-3 text-center">
+            <div><b className="text-[24px] text-ink">{s.total_reports}</b><div className="text-[11.5px] text-mute">접수된 신고</div></div>
+            <div><b className="text-[24px] text-teal">{s.resolved_rate}%</b><div className="text-[11.5px] text-mute">처리 완료</div></div>
+            <div><b className="text-[24px] text-coral">{s.issues_found}</b><div className="text-[11.5px] text-mute">AI가 찾은 숨은 문제</div></div>
+          </div>
+        </div>
+      )}
+
+      <div className="mt-3 rounded-[22px] bg-sun-l p-4">
+        <div className="font-extrabold text-ink">✨ 이렇게 처리돼요</div>
+        {[["📍", "위치와 내용을 신고", "스마트폴·게시판 QR로 열면 위치가 자동 입력돼요"], ["🤝", "비슷한 신고와 연결", "같은 불편이면 '나도 겪었어요'로 힘을 보태요"], ["🔎", "AI가 숨은 원인 분석", "흩어진 신고를 묶어 담당 부서가 먼저 확인해요"]].map(([e, t, d]) => (
+          <div key={t} className="mt-2.5 flex gap-3">
+            <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white text-[17px]">{e}</div>
+            <div><div className="text-[14px] font-extrabold text-ink">{t}</div><div className="text-[12px] text-[#7a6a48]">{d}</div></div>
+          </div>
+        ))}
+      </div>
+
+      {!installed && (
+        <div className="mt-3 flex items-center gap-3 rounded-[22px] bg-white p-3.5 ring-1 ring-warm-line">
+          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-teal-l text-teal-d"><Download size={18} /></div>
+          <div className="min-w-0 flex-1 text-[12px] leading-snug text-mute"><b className="text-[13px] text-ink">앱처럼 설치해서 쓰기</b><br />{installEvt ? "버튼 한 번으로 홈 화면에 추가돼요" : "브라우저 메뉴 → '홈 화면에 추가'"}</div>
+          {installEvt ? <button onClick={() => installEvt.prompt()} className="rounded-xl bg-teal px-3 py-2 text-[12px] font-extrabold text-white">설치</button> : <ChevronRight size={18} className="text-mute" />}
+        </div>
+      )}
+
+      <div className="mt-5 flex items-start gap-1.5 px-1 text-[11px] leading-relaxed text-mute">
+        <ShieldCheck size={13} className="mt-px shrink-0" />
+        신고 위치와 내용은 도시문제 확인 목적으로만 쓰이며 연락처는 선택 항목이에요. 화면의 통계는 시연용 가상 데이터입니다.
+      </div>
+    </div>
+  );
+}

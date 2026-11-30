@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1600px; font-family: "Pretendard Variable", Pretendard, sans-serif; color: #0f172a; background: #fff; padding: 36px 40px 30px; }
+  h1 { font-size: 30px; font-weight: 800; letter-spacing: -0.5px; color: #0f3d5c; }
+  .sub { margin-top: 4px; font-size: 15px; color: #64748b; }
+  .legend { display: flex; gap: 18px; font-size: 13px; color: #475569; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .sw { width: 22px; height: 14px; border-radius: 4px; display: inline-block; }
+  .head { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 22px; }
+
+  .grid { display: grid; grid-template-columns: 300px 120px 1fr 120px 330px; gap: 0; align-items: stretch; }
+  .col { display: flex; flex-direction: column; gap: 12px; }
+  .zone { border-radius: 18px; padding: 16px; }
+  .new { background: #eef5fa; border: 2px solid #0f3d5c; }
+  .old { background: #f8fafc; border: 2px solid #94a3b8; }
+  .future { background: #fff; border: 2px dashed #94a3b8; }
+  .zt { font-size: 15px; font-weight: 800; display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .tag { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px; }
+  .t-new { background: #0f3d5c; color: #fff; }
+  .t-old { background: #e2e8f0; color: #475569; }
+  .t-fut { background: #fff; color: #64748b; border: 1px dashed #94a3b8; }
+  .box { background: #fff; border-radius: 12px; padding: 10px 12px; font-size: 13.5px; line-height: 1.45; border: 1px solid #dbe4ec; }
+  .box b { display: block; font-size: 14.5px; color: #0f172a; }
+  .box small { color: #64748b; font-size: 12.5px; }
+  .box.dash { border-style: dashed; border-color: #94a3b8; }
+
+  .pipe { display: flex; flex-direction: column; gap: 8px; }
+  .step { display: flex; gap: 10px; align-items: flex-start; background: #fff; border: 1px solid #c9d9e6; border-radius: 12px; padding: 9px 12px; }
+  .num { flex: none; width: 26px; height: 26px; border-radius: 99px; background: #0f3d5c; color: #fff; font-weight: 800; font-size: 13px; display: grid; place-items: center; }
+  .num.ai { background: #109a84; }
+  .step b { font-size: 14.5px; }
+  .step div { font-size: 12.5px; color: #475569; line-height: 1.4; }
+  .step .model { color: #109a84; font-weight: 700; }
+
+  .ext { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .store { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 10px; }
+
+  .link { display: flex; flex-direction: column; justify-content: center; gap: 34px; padding: 0 6px; }
+  .arrow { position: relative; text-align: center; font-size: 12.5px; font-weight: 700; color: #0f3d5c; }
+  .arrow .line { height: 3px; background: #0f3d5c; margin: 6px 8px 0; position: relative; }
+  .arrow .line::after { content: ""; position: absolute; right: -2px; top: -6px; border-left: 12px solid #0f3d5c; border-top: 7.5px solid transparent; border-bottom: 7.5px solid transparent; }
+  .arrow.back { color: #ea580c; }
+  .arrow.back .line { background: #ea580c; }
+  .arrow.back .line::after { right: auto; left: -2px; border-left: none; border-right: 12px solid #ea580c; }
+  .vline { width: 3px; height: 26px; background: #64748b; margin: 0 auto; position: relative; }
+  .vline::after { content: ""; position: absolute; left: -6px; bottom: -2px; border-top: 11px solid #64748b; border-left: 7.5px solid transparent; border-right: 7.5px solid transparent; }
+  .vlabel { text-align: center; font-size: 12px; font-weight: 700; color: #64748b; }
+  .foot { margin-top: 18px; display: flex; justify-content: space-between; font-size: 12.5px; color: #64748b; }
+  .shield { margin-top: 10px; background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 12px; padding: 9px 12px; font-size: 12.5px; color: #5b21b6; line-height: 1.45; }
+</style>
+</head>
+<body>
+  <div class="head">
+    <div>
+      <h1>CITY SIGNAL AI 시스템 구성도</h1>
+      <div class="sub">시민 신고 연결 분석 기반 잠재 도시문제 조기발견 — 부산 에코델타시티 적용</div>
+    </div>
+    <div class="legend">
+      <span><i class="sw" style="background:#eef5fa;border:2px solid #0f3d5c"></i>신규 구축</span>
+      <span><i class="sw" style="background:#f8fafc;border:2px solid #94a3b8"></i>기존 인프라·데이터 연계</span>
+      <span><i class="sw" style="border:2px dashed #94a3b8"></i>실증 단계 연계 예정</span>
+      <span style="color:#0f3d5c">━▶ 데이터 흐름</span>
+      <span style="color:#ea580c">◀━ 판단·회신</span>
+    </div>
+  </div>
+
+  <!-- 외부 데이터 -->
+  <div class="grid" style="margin-bottom: 0">
+    <div></div><div></div>
+    <div class="zone old">
+      <div class="zt">외부 데이터 (공공 OpenAPI 실시간 연동) <span class="tag t-old">기존</span></div>
+      <div class="ext">
+        <div class="box"><b>기상청 단기예보</b><small>실황·24시간 강수 예보 → 강수 선제 점검</small></div>
+        <div class="box"><b>부산시 민원 통계 4종</b><small>통합·국민신문고·120·상담 → 기준선·정책 리포트</small></div>
+        <div class="box"><b>VWorld 지도·주소</b><small>배경지도, 주소 검색·좌표 변환</small></div>
+        <div class="box dash"><b>시설물 대장</b><small>빗물받이·맨홀·가로등 (실증 시 강서구·사업시행자)</small></div>
+      </div>
+    </div>
+    <div></div><div></div>
+  </div>
+  <div class="grid"><div></div><div></div><div><div class="vline"></div></div><div></div><div></div></div>
+
+  <!-- 본체 -->
+  <div class="grid">
+    <div class="col">
+      <div class="zone new">
+        <div class="zt">시민 접점 <span class="tag t-new">신규</span></div>
+        <div class="col" style="gap:8px">
+          <div class="box"><b>시민 신고 웹앱 (PWA)</b><small>설치 없이 신고 · 위치·사진 · 작성 중 유사 신고 안내 · '나도 겪었어요' · 처리 조회·취소·사진 보완</small></div>
+          <div class="box"><b>처리 결과 알림</b><small>접수·점검 시작·조치 완료 (연락처 선택·암호화)</small></div>
+        </div>
+      </div>
+      <div class="zone old">
+        <div class="zt">현장 접점 <span class="tag t-old">기존</span></div>
+        <div class="box"><b>스마트폴·단지 게시판 QR</b><small>QR로 열면 위치 자동 입력</small></div>
+      </div>
+      <div class="zone future">
+        <div class="zt">기존 민원 채널 <span class="tag t-fut">실증 시</span></div>
+        <div class="box dash"><b>국민신문고 · 120 콜센터</b><small>민원을 가져와 같은 분석에 포함</small></div>
+      </div>
+    </div>
+
+    <div class="link">
+      <div class="arrow">신고·사진<div class="line"></div></div>
+      <div class="arrow back">회신·알림<div class="line"></div></div>
+    </div>
+
+    <div class="zone new">
+      <div class="zt">AI 분석 서버 <span class="tag t-new">신규</span></div>
+      <div class="pipe">
+        <div class="step"><span class="num">1</span><div><b>개인정보 보호</b><br>사진 얼굴·번호판 자동 가림, EXIF 삭제 · AI 전송 전 전화번호 등 마스킹</div></div>
+        <div class="step"><span class="num ai">2</span><div><b>신고 구조화</b> <span class="model">LLM</span><br>유형·시설·증상·위험 추출, 불확실성 표시</div></div>
+        <div class="step"><span class="num ai">3</span><div><b>의미 임베딩·유사 검색</b> <span class="model">임베딩 + pgvector</span><br>표현이 달라도 같은 뜻의 신고 찾기</div></div>
+        <div class="step"><span class="num">4</span><div><b>연결 후보 선정</b> <span class="model" style="color:#0f3d5c">PostGIS</span><br>400m·14일 이내, 같은 원인일 수 있는 유형 조합 → 규칙 점수</div></div>
+        <div class="step"><span class="num ai">5</span><div><b>AI 연관 판단</b> <span class="model">LLM</span><br>공통 원인 가능성·확신도·근거 → 약한 연결 제거</div></div>
+        <div class="step"><span class="num">6</span><div><b>이상징후 그룹·위험도·대응 권고</b><br>요인별 위험 점수, 원인 추정, 점검 항목, 담당 부서 · 강수 선제 점검 · 정책 수요 리포트</div></div>
+      </div>
+      <div class="shield">AI 공급자 전환 구조(LLM_PROVIDER) — 공공 도입 시 국내 리전·내부 설치형 모델로 교체 가능 · 모든 결과는 '후보'로 제시, 관리자 판단이 AI보다 우선</div>
+    </div>
+
+    <div class="link">
+      <div class="arrow">이상징후·근거·권고<div class="line"></div></div>
+      <div class="arrow back">인정·오탐·병합·분리<div class="line"></div></div>
+      <div class="arrow back">업무 처리·시민 회신<div class="line"></div></div>
+    </div>
+
+    <div class="col">
+      <div class="zone new">
+        <div class="zt">관리자 대시보드 <span class="tag t-new">신규</span></div>
+        <div class="col" style="gap:6px">
+          <div class="box"><b>통합현황 · 지도관제 · 신고관리</b><small>신고·이상징후·조치 현황, 레이어 지도, 사진·유형 확인</small></div>
+          <div class="box"><b>AI 분석결과 · 이상징후 · 위험도 · 대응권고</b><small>연결 근거 공개, 점수 요인, 점검 항목</small></div>
+          <div class="box"><b>업무처리 · 분석이력 · 연계·보안</b><small>담당자 배정·상태, 판단 이력, 감사 기록</small></div>
+          <div class="box"><b>로그인·역할 권한</b><small>관리자 / 담당자(본인 업무만)</small></div>
+        </div>
+      </div>
+      <div class="zone old">
+        <div class="zt">도시 인프라 연계 <span class="tag t-old">기존 · API</span></div>
+        <div class="col" style="gap:6px">
+          <div class="box"><b>디지털도시 플랫폼 · 디지털트윈</b><small>이상징후·신고 GeoJSON 레이어 제공</small></div>
+          <div class="box"><b>메신저 경보 (웹훅)</b><small>고위험 이상징후 발생 즉시 전송</small></div>
+          <div class="box dash"><b>문자·알림톡 대행사</b><small>실증 시 연동 (시제품은 발송 기록)</small></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid"><div></div><div></div><div style="display:flex;justify-content:center;align-items:center;gap:10px"><div class="vline" style="margin:0"></div><div class="vlabel">저장·조회</div></div><div></div><div></div></div>
+
+  <div class="grid">
+    <div></div><div></div>
+    <div class="zone new">
+      <div class="zt">데이터 저장 <span class="tag t-new">신규</span></div>
+      <div class="store">
+        <div class="box"><b>PostgreSQL + PostGIS + pgvector</b><small>신고·분석 결과·신고 쌍 판단·이상징후·업무·분석이력 · 공간 질의와 벡터 유사도 검색</small></div>
+        <div class="box"><b>사진 저장소</b><small>가림 처리본만 저장, 담당자만 열람</small></div>
+        <div class="box"><b>보관기간 자동 파기</b><small>처리 완료 1년 후 사진·연락처 삭제</small></div>
+      </div>
+    </div>
+    <div></div><div></div>
+  </div>
+
+  <div class="foot">
+    <span>구현: FastAPI · React(PWA) · PostgreSQL/PostGIS/pgvector · Docker · 분석 LLM(공급자 전환형) · 텍스트 임베딩</span>
+    <span>※ 시제품 화면의 신고·시설물은 시연용 가상 데이터, 기상·민원 통계는 실제 API 연동 값</span>
+  </div>
+</body>
+</html>

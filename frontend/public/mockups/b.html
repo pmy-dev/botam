@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>시안 B · 머티리얼 톤</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<script src="data.js"></script><script src="kit.js"></script>
+<style>
+/* Material 3 톤 팔레트 (seed #006A6A) */
+:root{--p:#006a6a;--onp:#fff;--pc:#9cf1f0;--onpc:#002020;--s:#4a6363;--sc:#cce8e7;--onsc:#051f1f;--t:#4b607c;--tc:#d3e4ff;--onsurf:#161d1d;--surf:#f4fbfa;--sc1:#eef5f4;--sc2:#e8efee;--sc3:#e3e9e9;--out:#6f7979;--outv:#bec9c8;--err:#ba1a1a;--errc:#ffdad6;--warn:#8a5100;--warnc:#ffdcbe}
+*{box-sizing:border-box;margin:0}body{font-family:"Pretendard Variable",sans-serif;background:#dfe7e6;color:var(--onsurf);padding:40px;width:2280px}
+.board-h{display:flex;align-items:flex-end;gap:24px;margin-bottom:22px}.board-h h1{font-size:34px;font-weight:800}.board-h p{color:#3f4948;font-size:16px}
+.sw{display:flex;gap:8px;margin-left:auto}.sw i{width:38px;height:38px;border-radius:50%;display:block;box-shadow:inset 0 0 0 1px #0001}
+.row{display:flex;gap:36px;align-items:flex-start}
+.desk{width:1360px;height:880px;background:var(--surf);border-radius:28px;overflow:hidden;display:flex;box-shadow:0 30px 60px -20px #00202040}
+.rail{width:96px;background:var(--sc1);display:flex;flex-direction:column;align-items:center;padding:18px 0;gap:6px}
+.fab{width:56px;height:56px;border-radius:16px;background:var(--pc);color:var(--onpc);display:grid;place-items:center;font-size:24px;margin-bottom:18px;box-shadow:0 2px 6px #0000002a}
+.ri{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:600;color:#3f4948;width:80px}.ri .ind{width:56px;height:32px;border-radius:16px;display:grid;place-items:center;font-size:17px}
+.ri.on .ind{background:var(--sc);color:var(--onsc)}.ri.on{color:var(--onsurf);font-weight:800}
+.main{flex:1;padding:18px 26px;overflow:hidden}
+.bar{display:flex;align-items:center;gap:14px;margin-bottom:16px}.bar h2{font-size:22px;font-weight:700}
+.searchbar{margin-left:auto;width:420px;height:52px;border-radius:26px;background:var(--sc3);display:flex;align-items:center;gap:12px;padding:0 18px;color:#3f4948;font-size:14.5px}
+.chips{display:flex;gap:8px;margin-bottom:16px}.c{height:32px;padding:0 14px;border-radius:8px;border:1px solid var(--outv);display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#3f4948}.c.on{background:var(--sc);border-color:var(--sc);color:var(--onsc)}
+.seg{display:flex;border:1px solid var(--out);border-radius:20px;overflow:hidden;font-size:13px;font-weight:600;margin-left:auto}.seg span{padding:7px 14px;border-right:1px solid var(--out)}.seg span:last-child{border:0}.seg .on{background:var(--sc)}
+.g{display:grid;gap:14px}
+.card{border-radius:16px;padding:18px}.filled{background:var(--sc2)}.elev{background:#fff;box-shadow:0 1px 3px #0000001f,0 1px 2px #00000014}.outl{border:1px solid var(--outv);background:var(--surf)}
+.k small{font-size:13px;color:#3f4948;font-weight:600}.k b{display:block;font-size:34px;font-weight:700;margin-top:6px;letter-spacing:-.5px}.k .sub{font-size:12px;color:#3f4948;margin-top:2px}
+.h{font-size:16px;font-weight:700;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between}
+.li{display:flex;align-items:center;gap:14px;padding:10px 4px;border-bottom:1px solid var(--outv)}.li:last-child{border:0}
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;flex:none}
+.badge{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:8px}
+.tbtn{height:40px;padding:0 20px;border-radius:20px;display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:700}
+.lin{height:4px;border-radius:2px;background:var(--sc3);overflow:hidden}.lin i{display:block;height:100%;background:var(--p)}
+/* phone */
+.phone{width:390px;height:844px;border-radius:46px;background:#1b2121;padding:12px;box-shadow:0 30px 60px -20px #00202060}
+.scr{width:100%;height:100%;border-radius:36px;background:var(--surf);overflow:hidden;position:relative}
+.sb{height:40px;display:flex;justify-content:space-between;align-items:center;padding:0 26px;font-size:14px;font-weight:700}
+.tab{position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--sc2);display:flex;justify-content:space-around;padding-top:12px}
+.tab div{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:600;color:#3f4948}.tab .ind{width:64px;height:32px;border-radius:16px;display:grid;place-items:center;font-size:18px}.tab .on .ind{background:var(--sc)}.tab .on{color:var(--onsurf);font-weight:800}
+.efab{position:absolute;right:16px;bottom:100px;height:60px;padding:0 22px;border-radius:18px;background:var(--pc);color:var(--onpc);display:flex;align-items:center;gap:10px;font-size:16px;font-weight:800;box-shadow:0 3px 8px #00000030}
+.tf{border:1px solid var(--out);border-radius:6px;padding:14px 14px 12px;position:relative;font-size:15px;margin-top:18px}.tf label{position:absolute;top:-9px;left:10px;background:var(--surf);padding:0 4px;font-size:12px;color:var(--p);font-weight:700}
+.tf.focus{border:2px solid var(--p)}
+</style></head><body>
+<div class="board-h"><div><h1>시안 B · 머티리얼 톤</h1><p>Material 3 톤 팔레트·내비게이션 레일·확장 FAB. 정부 서비스다운 신뢰감과 안드로이드·웹 일관성</p></div>
+<div class="sw"><i style="background:#006a6a"></i><i style="background:#9cf1f0"></i><i style="background:#cce8e7"></i><i style="background:#d3e4ff"></i><i style="background:#ffdad6"></i><i style="background:#f4fbfa"></i></div></div>
+<div class="row">
+<div class="desk">
+  <nav class="rail"><div class="fab">✎</div>
+    <div class="ri on"><div class="ind">▦</div>현황</div><div class="ri"><div class="ind">⌖</div>지도</div><div class="ri"><div class="ind">☰</div>신고</div><div class="ri"><div class="ind">✦</div>AI 분석</div><div class="ri"><div class="ind">◎</div>이상징후</div><div class="ri"><div class="ind">⚑</div>업무</div><div class="ri"><div class="ind">↺</div>이력</div>
+    <div style="margin-top:auto" class="av" title="me"><span class="av" style="background:var(--t);color:#fff">김</span></div></nav>
+  <main class="main">
+    <div class="bar"><div><div style="font-size:12.5px;color:#3f4948;font-weight:600">CITY SIGNAL · 에코델타시티</div><h2>통합현황</h2></div>
+      <div class="searchbar">☰ <span style="flex:1">신고·이상징후·주소 검색</span>⌕</div><div class="av" style="background:var(--errc);color:var(--err)">🔔</div></div>
+    <div class="chips"><span class="c on">✓ 전체 유형</span><span class="c">배수·침수</span><span class="c">보행 안전</span><span class="c">가로등</span><span class="c">공사장</span><span class="c">+ 필터</span>
+      <div class="seg"><span>7일</span><span class="on">✓ 30일</span><span>60일</span></div></div>
+    <div class="g" style="grid-template-columns:repeat(4,1fr);margin-bottom:14px" id="kpis"></div>
+    <div class="g" style="grid-template-columns:1.4fr 1fr;margin-bottom:14px">
+      <div class="card elev"><div class="h">신고 추이 <span style="font-size:12.5px;color:#3f4948;font-weight:600">주 단위 · 8주</span></div><div id="line"></div>
+        <div style="display:flex;gap:18px;font-size:12.5px;color:#3f4948;margin-top:6px"><span>━ 접수</span><span style="color:var(--t)">━ 이상징후 연결</span></div></div>
+      <div class="card filled"><div class="h">AI 분석 요약 <span class="badge" style="background:var(--pc);color:var(--onpc)">gpt-5.4-mini</span></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div class="card" style="background:#fff;padding:14px"><small style="font-size:12px;color:#3f4948">연결 후보</small><b style="display:block;font-size:24px">220<span style="font-size:13px">쌍</span></b></div>
+          <div class="card" style="background:#fff;padding:14px"><small style="font-size:12px;color:#3f4948">AI 연관 인정</small><b style="display:block;font-size:24px;color:var(--p)">87<span style="font-size:13px">쌍</span></b></div>
+          <div class="card" style="background:#fff;padding:14px"><small style="font-size:12px;color:#3f4948">관리자 일치율</small><b style="display:block;font-size:24px">100<span style="font-size:13px">%</span></b></div>
+          <div class="card" style="background:#fff;padding:14px"><small style="font-size:12px;color:#3f4948">판단 보류</small><b style="display:block;font-size:24px;color:var(--warn)">28<span style="font-size:13px">쌍</span></b></div></div>
+        <div style="display:flex;gap:8px;margin-top:12px"><span class="tbtn" style="background:var(--p);color:#fff">판단 근거 보기</span><span class="tbtn" style="background:var(--sc);color:var(--onsc)">기준 설정</span></div></div>
+    </div>
+    <div class="g" style="grid-template-columns:1.4fr 1fr">
+      <div class="card outl"><div class="h">우선 확인 이상징후 <span style="font-size:13px;color:var(--p)">모두 보기</span></div><div id="list"></div></div>
+      <div class="card outl"><div class="h">조치 진행</div><div id="tasks"></div>
+        <div style="margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--errc);color:#410002;font-size:13px"><b>⚠ 기한 지연 1건</b> · 공사장 토사 유출·배수막힘 의심</div></div>
+    </div>
+  </main>
+</div>
+
+<div class="phone"><div class="scr">
+  <div class="sb"><span>9:41</span><span>▮▮ ◖</span></div>
+  <div style="padding:8px 16px 0;display:flex;align-items:center;gap:12px"><span class="av" style="background:var(--p);color:#fff">◉</span><div><div style="font-size:12px;color:#3f4948">부산 에코델타시티</div><b style="font-size:20px">CITY SIGNAL</b></div><span style="margin-left:auto;font-size:20px">🔔</span></div>
+  <div style="padding:14px 16px">
+    <div class="searchbar" style="width:auto;height:52px">⌕ <span>어디서 불편을 겪으셨나요?</span></div>
+    <div class="card filled" style="margin-top:14px;background:var(--pc)"><b style="font-size:17px;color:var(--onpc)">비슷한 신고가 근처에 있어요</b><div style="font-size:13px;color:#00373a;margin-top:4px">산책로 침수 · 150m · 공감 10</div><span class="tbtn" style="background:var(--p);color:#fff;margin-top:12px;height:36px;font-size:13px">나도 겪었어요</span></div>
+    <div class="h" style="margin:18px 0 8px">내 신고</div>
+    <div class="card outl" style="padding:14px"><div style="display:flex;justify-content:space-between"><b style="font-size:14.5px">산책로에 물이 안 빠져요</b><span class="badge" style="background:var(--tc);color:#001c38">현장 확인 중</span></div><div class="lin" style="margin-top:12px"><i style="width:75%"></i></div><div style="font-size:12px;color:#3f4948;margin-top:6px">4 / 5 단계 · 도로·하수 담당 부서</div></div>
+    <div class="h" style="margin:18px 0 8px">우리 동네 현황</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="card filled" style="padding:14px"><small style="font-size:12px">처리 완료</small><b style="display:block;font-size:24px;color:var(--p)">38%</b></div>
+      <div class="card filled" style="padding:14px"><small style="font-size:12px">AI가 찾은 문제</small><b style="display:block;font-size:24px">12곳</b></div></div>
+  </div>
+  <div class="efab">✎ 신고하기</div>
+  <div class="tab"><div class="on"><span class="ind">⌂</span>홈</div><div><span class="ind">⌖</span>지도</div><div><span class="ind">☰</span>내 신고</div><div><span class="ind">⚙</span>설정</div></div>
+</div></div>
+
+<div class="phone"><div class="scr">
+  <div class="sb"><span>9:41</span><span>▮▮ ◖</span></div>
+  <div style="padding:6px 16px;display:flex;align-items:center;gap:14px"><span style="font-size:22px">←</span><b style="font-size:20px">신고하기</b><span style="margin-left:auto;font-size:14px;color:#3f4948">3 / 4</span></div>
+  <div class="lin" style="margin:6px 16px 0"><i style="width:75%"></i></div>
+  <div style="padding:18px 16px">
+    <div style="font-size:26px;font-weight:700;line-height:1.3">무슨 일이<br>있었나요?</div>
+    <div style="font-size:14px;color:#3f4948;margin-top:6px">한두 문장이면 충분해요. 전화번호 등 개인정보는 자동으로 가려져요.</div>
+    <div class="tf focus"><label>제목</label>산책로에 물이 안 빠져요</div>
+    <div class="tf" style="height:130px"><label style="color:#3f4948">내용</label><span style="color:#3f4948">공원 산책로가 비 온 뒤 이틀째 물에 잠겨 있어요. 유모차 끌고 지나가기 힘들어요.</span></div>
+    <div style="display:flex;gap:8px;margin-top:16px"><span class="c on">📷 사진 1</span><span class="c">+ 사진 추가</span></div>
+    <div class="card" style="background:var(--tc);margin-top:16px;padding:14px;font-size:13px;color:#001c38"><b>✦ 근처에 비슷한 신고 3건</b><div style="margin-top:4px">같은 문제라면 '나도 겪었어요'로 더 빨리 처리돼요</div></div>
+  </div>
+  <div style="position:absolute;left:16px;right:16px;bottom:28px;display:flex;gap:10px"><span class="tbtn" style="flex:1;justify-content:center;height:56px;border:1px solid var(--out);border-radius:28px">이전</span><span class="tbtn" style="flex:2;justify-content:center;height:56px;background:var(--p);color:#fff;border-radius:28px;font-size:16px">다음</span></div>
+</div></div>
+</div>
+<script>
+const K=DATA.kpi;
+kpis.innerHTML=[["전체 신고",K.total,"건","최근 60일","filled"],["고위험 이상징후",K.high,"개","위험도 60점 이상","card",'var(--errc)'],["검토 대기",K.pending,"건","AI 분석 완료","filled"],["처리 완료율",K.resolved,"%","+4.1%p 지난달 대비","card",'var(--pc)']]
+ .map(([l,v,u,s,c,bg])=>`<div class="card ${c} k" ${bg?`style="background:${bg}"`:""}><small>${l}</small><b>${v}<span style="font-size:15px;margin-left:2px">${u}</span></b><div class="sub">${s}</div></div>`).join("");
+document.getElementById("line").innerHTML=line(DATA.weekly,{w:700,h:170,color:"#006a6a",dots:true})+`<div style="margin-top:-170px">${line([6,9,7,12,8,10,11,9],{w:700,h:170,color:"#4b607c",fill:false})}</div>`;
+list.innerHTML=MOCK.clusters.slice(0,4).map(c=>`<div class="li"><span class="av" style="background:${c.risk>=70?'var(--errc)':'var(--warnc)'};color:${c.risk>=70?'var(--err)':'var(--warn)'}">${c.risk}</span><div style="flex:1"><b style="font-size:14.5px">${c.title}</b><div style="font-size:12.5px;color:#3f4948">신고 ${c.n}건 · ${c.agency}</div></div><span style="font-size:20px;color:#3f4948">›</span></div>`).join("");
+const T=DATA.tasks;tasks.innerHTML=[["요청",T.requested],["담당자 배정",T.assigned],["처리 중",T.in_progress],["완료",T.done]].map(([l,v])=>`<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:13.5px;font-weight:600"><span>${l}</span><span>${v}건</span></div><div class="lin" style="height:8px;border-radius:4px;margin-top:6px"><i style="width:${v/9*100}%"></i></div></div>`).join("");
+</script></body></html>

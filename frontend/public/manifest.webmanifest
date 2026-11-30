@@ -1,0 +1,10 @@
+{
+  "name": "CITY SIGNAL 시민 신고",
+  "short_name": "시티시그널",
+  "start_url": "/citizen",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0f3d5c",
+  "lang": "ko",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

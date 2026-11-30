@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>시안 D · 친근한 공공</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<script src="data.js"></script><script src="kit.js"></script>
+<style>
+:root{--teal:#0f9d8a;--teal-d:#0b6e61;--teal-l:#d9f3ee;--coral:#ff7a59;--coral-l:#ffe8e0;--sun:#ffc94a;--sun-l:#fff4d6;--ink:#1f2a2e;--muted:#6b7a7e;--bg:#fbf7f1;--line:#efe8de}
+*{box-sizing:border-box;margin:0}body{font-family:"Pretendard Variable",sans-serif;background:#efe9df;color:var(--ink);padding:40px;width:2280px}
+.board-h{display:flex;align-items:flex-end;gap:24px;margin-bottom:22px}.board-h h1{font-size:34px;font-weight:800}.board-h p{color:#5b6366;font-size:16px}
+.sw{display:flex;gap:8px;margin-left:auto}.sw i{width:38px;height:38px;border-radius:12px;display:block;box-shadow:inset 0 0 0 1px #0001}
+.row{display:flex;gap:36px;align-items:flex-start}
+.desk{width:1360px;height:880px;background:var(--bg);border-radius:28px;overflow:hidden;display:flex;box-shadow:0 30px 60px -20px #3a2e1e40}
+.side{width:220px;background:var(--teal-d);color:#e6fffa;padding:24px 14px;display:flex;flex-direction:column;gap:4px}
+.logo{font-size:17px;font-weight:800;padding:0 10px 22px;display:flex;gap:10px;align-items:center}.logo b{width:34px;height:34px;border-radius:12px;background:var(--sun);color:var(--teal-d);display:grid;place-items:center}
+.side a{padding:11px 14px;border-radius:14px;font-size:14px;font-weight:600;color:#bfeee5;display:flex;gap:10px}.side a.on{background:#fff;color:var(--teal-d);font-weight:800}
+.help{margin-top:auto;background:#ffffff1a;border-radius:18px;padding:16px;font-size:13px;line-height:1.5}
+.main{flex:1;padding:26px 28px;overflow:hidden}
+.hi{display:flex;align-items:center;gap:14px;margin-bottom:20px}.hi h2{font-size:26px;font-weight:800}.hi p{color:var(--muted);font-size:14px;margin-top:2px}
+.pill{height:42px;padding:0 18px;border-radius:21px;display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:14px}
+.bento{display:grid;grid-template-columns:repeat(12,1fr);grid-auto-rows:94px;gap:14px}
+.t{border-radius:24px;padding:18px 20px;background:#fff;border:1px solid var(--line);overflow:hidden;position:relative}
+.t h3{font-size:14.5px;font-weight:800;color:var(--muted)}
+.num{font-size:44px;font-weight:800;letter-spacing:-1px;line-height:1.1;margin-top:6px}
+.blob{position:absolute;border-radius:50%;opacity:.5}
+.ci{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px dashed var(--line)}.ci:first-of-type{border:0}
+.rk{width:46px;height:46px;border-radius:16px;display:grid;place-items:center;font-weight:800;font-size:16px;color:#fff;flex:none}
+/* phone */
+.phone{width:390px;height:844px;border-radius:46px;background:#2a2420;padding:12px;box-shadow:0 30px 60px -20px #3a2e1e60}
+.scr{width:100%;height:100%;border-radius:36px;background:var(--bg);overflow:hidden;position:relative}
+.sb{height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 26px;font-size:14px;font-weight:700}
+.big{height:64px;border-radius:22px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:18px;font-weight:800}
+.emo{background:#fff;border-radius:22px;border:2px solid var(--line);padding:16px 8px;text-align:center;font-size:14px;font-weight:800}.emo b{display:block;font-size:40px;margin-bottom:6px}.emo.on{border-color:var(--teal);background:var(--teal-l)}
+</style></head><body>
+<div class="board-h"><div><h1>시안 D · 친근한 공공</h1><p>따뜻한 미색 배경, 청록·코랄 포인트, 벤토 그리드. 큰 숫자와 큰 버튼, 쉬운 말 — 시민과 현장 담당자 모두에게 친근한 서비스</p></div>
+<div class="sw"><i style="background:#0f9d8a"></i><i style="background:#0b6e61"></i><i style="background:#ff7a59"></i><i style="background:#ffc94a"></i><i style="background:#fbf7f1"></i><i style="background:#1f2a2e"></i></div></div>
+<div class="row">
+<div class="desk">
+  <aside class="side"><div class="logo"><b>◉</b>시티시그널</div>
+    <a class="on">🏠 오늘의 현황</a><a>🗺️ 지도관제</a><a>📮 신고관리</a><a>✨ AI 분석결과</a><a>🎯 이상징후</a><a>🚦 위험도·대응</a><a>🧰 업무처리</a><a>🕘 분석이력</a><a>🔒 연계·보안</a>
+    <div class="help"><b>💡 오늘의 팁</b><br>비 예보가 있어요. 강수 선제 점검 목록을 확인해 보세요.</div></aside>
+  <main class="main">
+    <div class="hi"><div><h2>오늘도 수고 많으세요, 김관리 님 ☀️</h2><p>11월 30일 월요일 · 에코델타시티 · 맑음 16℃</p></div>
+      <span class="pill" style="margin-left:auto;background:#fff;border:1px solid var(--line)">⌕ 검색</span><span class="pill" style="background:var(--coral);color:#fff">🔔 확인할 일 4</span></div>
+    <div class="bento">
+      <div class="t" style="grid-column:span 4;grid-row:span 2;background:var(--teal);color:#fff;border:0"><div class="blob" style="width:180px;height:180px;background:#ffffff26;right:-50px;top:-60px"></div>
+        <h3 style="color:#c9f5ec">전체 신고 · 최근 60일</h3><div class="num">237<span style="font-size:20px">건</span></div><div style="margin-top:6px;font-size:13.5px">이번 주 29건 · 지난주보다 <b>4건 적어요</b></div><div id="tl" style="margin-top:6px"></div></div>
+      <div class="t" style="grid-column:span 4;grid-row:span 2;background:var(--coral-l);border:0"><h3 style="color:#c4492a">고위험 이상징후</h3><div class="num" style="color:#e2522e">8<span style="font-size:20px">곳</span></div>
+        <div style="font-size:13.5px;margin-top:4px">그중 <b>4곳</b>은 아직 담당 업무가 없어요</div><span class="pill" style="background:var(--coral);color:#fff;margin-top:14px;height:38px">바로 배정하기 →</span></div>
+      <div class="t" style="grid-column:span 4;grid-row:span 2;background:var(--sun-l);border:0"><h3 style="color:#9a6b00">처리 완료율</h3><div style="display:flex;align-items:center;gap:16px;margin-top:4px"><div id="ring" style="color:var(--ink)"></div><div style="font-size:13.5px;line-height:1.6">완료 <b>4</b> · 처리 중 <b>2</b><br>배정 <b>2</b> · 요청 <b>1</b><br><span style="color:#e2522e;font-weight:700">기한 지연 1건</span></div></div></div>
+      <div class="t" style="grid-column:span 7;grid-row:span 4"><h3>먼저 살펴볼 이상징후</h3><div id="list" style="margin-top:6px"></div></div>
+      <div class="t" style="grid-column:span 5;grid-row:span 2;padding:0;border:0"><div id="mini" style="position:absolute;inset:0"></div><span class="pill" style="position:absolute;left:14px;top:14px;background:#fff;height:34px;font-size:13px">🗺️ 지도에서 보기</span></div>
+      <div class="t" style="grid-column:span 5;grid-row:span 2"><h3>많이 들어온 불편</h3><div id="cats" style="margin-top:10px;display:flex;flex-direction:column;gap:8px"></div></div>
+    </div>
+  </main>
+</div>
+
+<div class="phone"><div class="scr">
+  <div class="sb"><span>9:41</span><span>▮▮ ◖</span></div>
+  <div style="padding:6px 22px">
+    <div style="font-size:14px;color:var(--muted)">에코델타시티 주민님</div>
+    <div style="font-size:28px;font-weight:800;line-height:1.3;margin-top:4px">불편한 곳이<br>있으셨나요? 🙋</div>
+    <div style="position:relative;margin-top:20px;border-radius:28px;background:var(--teal);color:#fff;padding:22px;overflow:hidden"><div class="blob" style="width:150px;height:150px;background:var(--sun);right:-40px;bottom:-50px;opacity:.9"></div><div class="blob" style="width:70px;height:70px;background:#ffffff33;right:60px;top:-20px"></div>
+      <div style="font-size:15px;font-weight:700;position:relative">사진 한 장, 위치 한 번이면 끝!</div><div style="font-size:13px;opacity:.85;margin-top:4px;position:relative">회원가입 없이 1분이면 돼요</div>
+      <div class="big" style="background:#fff;color:var(--teal-d);margin-top:18px;position:relative">📷 지금 신고하기</div></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px">
+      <div style="background:#fff;border-radius:22px;padding:16px;border:1px solid var(--line)"><b style="font-size:26px">🔍</b><div style="font-weight:800;margin-top:6px">내 신고 조회</div><div style="font-size:12px;color:var(--muted)">처리 상황 보기</div></div>
+      <div style="background:var(--coral-l);border-radius:22px;padding:16px"><b style="font-size:26px">🤝</b><div style="font-weight:800;margin-top:6px">나도 겪었어요</div><div style="font-size:12px;color:var(--muted)">근처 신고 3건</div></div></div>
+    <div style="background:#fff;border-radius:22px;padding:16px;margin-top:12px;border:1px solid var(--line)">
+      <div style="font-weight:800">🎉 이번 달 우리 동네</div>
+      <div style="display:flex;justify-content:space-between;margin-top:10px;text-align:center"><div><b style="font-size:22px">237</b><div style="font-size:11.5px;color:var(--muted)">신고</div></div><div><b style="font-size:22px;color:var(--teal)">38%</b><div style="font-size:11.5px;color:var(--muted)">해결</div></div><div><b style="font-size:22px;color:var(--coral)">12</b><div style="font-size:11.5px;color:var(--muted)">숨은 문제 발견</div></div></div></div>
+  </div>
+</div></div>
+
+<div class="phone"><div class="scr">
+  <div class="sb"><span>9:41</span><span>▮▮ ◖</span></div>
+  <div style="padding:4px 22px">
+    <div style="display:flex;align-items:center;gap:10px"><span style="width:40px;height:40px;border-radius:14px;background:#fff;display:grid;place-items:center;border:1px solid var(--line)">‹</span>
+      <div style="flex:1;display:flex;gap:6px"><i style="flex:1;height:8px;border-radius:4px;background:var(--teal)"></i><i style="flex:1;height:8px;border-radius:4px;background:var(--line)"></i><i style="flex:1;height:8px;border-radius:4px;background:var(--line)"></i><i style="flex:1;height:8px;border-radius:4px;background:var(--line)"></i></div></div>
+    <div style="font-size:13px;font-weight:800;color:var(--teal);margin-top:22px">1단계 / 4</div>
+    <div style="font-size:27px;font-weight:800;line-height:1.3;margin-top:4px">어떤 불편인지<br>골라 주세요</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px">
+      <div class="emo on"><b>💧</b>물이 고여요</div><div class="emo"><b>🚶</b>걷기 위험해요</div><div class="emo"><b>💡</b>어두워요</div><div class="emo"><b>🚧</b>공사 불편</div><div class="emo"><b>🗑️</b>쓰레기</div><div class="emo"><b>🤔</b>잘 모르겠어요</div></div>
+  </div>
+  <div style="position:absolute;left:22px;right:22px;bottom:30px"><div style="text-align:center;font-size:12.5px;color:var(--muted);margin-bottom:10px">잘 모르겠으면 그냥 넘어가도 AI가 분류해 드려요</div><div class="big" style="background:var(--teal);color:#fff">다음으로 👉</div></div>
+</div></div>
+</div>
+<script>
+document.getElementById("tl").innerHTML=line(DATA.weekly,{w:330,h:70,color:"#ffffff",fill:true});
+ring.innerHTML=donut([{v:4,c:"#0f9d8a"},{v:2,c:"#ffc94a"},{v:2,c:"#ff7a59"},{v:1,c:"#e9e2d6"}],{size:120,thick:16,center:"44%",sub:"업무 완료"});
+list.innerHTML=MOCK.clusters.slice(0,5).map(c=>`<div class="ci"><span class="rk" style="background:${c.risk>=70?'#ff7a59':'#ffc94a'};${c.risk>=70?'':'color:#5a4300'}">${c.risk}</span><div style="flex:1"><b style="font-size:15px">${c.title}</b><div style="font-size:12.5px;color:#6b7a7e">신고 ${c.n}건 · ${c.agency}</div></div><span class="pill" style="height:34px;font-size:12.5px;background:#d9f3ee;color:#0b6e61">살펴보기</span></div>`).join("");
+const mx=Math.max(...DATA.cats.map(c=>c[1]));
+cats.innerHTML=DATA.cats.slice(0,4).map(([k,v])=>`<div style="display:flex;align-items:center;gap:10px;font-size:13.5px"><span style="width:90px;font-weight:700">${CAT[k][0]}</span><span style="height:14px;border-radius:7px;background:${['#0f9d8a','#ff7a59','#ffc94a','#7fd1c3'][DATA.cats.findIndex(c=>c[0]===k)%4]};width:${v/mx*220}px"></span><b>${v}</b></div>`).join("");
+renderMap(mini,{zoom:14,style:"white",center:[35.1395,128.913],clusters:MOCK.clusters.filter(c=>c.status!=="resolved"),fillOpacity:.35,clusterColor:c=>c.risk>=70?"#ff7a59":"#ffc94a"});
+</script></body></html>

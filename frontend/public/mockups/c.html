@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>시안 C · 지도 관제형</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<script src="data.js"></script><script src="kit.js"></script>
+<style>
+*{box-sizing:border-box;margin:0}body{font-family:"Pretendard Variable",sans-serif;background:#e6eaf0;color:#132033;padding:40px;width:2280px}
+.board-h{display:flex;align-items:flex-end;gap:24px;margin-bottom:22px}.board-h h1{font-size:34px;font-weight:800}.board-h p{color:#4a5568;font-size:16px}
+.sw{display:flex;gap:8px;margin-left:auto}.sw i{width:38px;height:38px;border-radius:10px;display:block;box-shadow:inset 0 0 0 1px #0001}
+.row{display:flex;gap:36px;align-items:flex-start}
+.desk{width:1360px;height:880px;border-radius:22px;overflow:hidden;position:relative;box-shadow:0 30px 60px -20px #13203340;background:#dde3ea}
+#map{position:absolute;inset:0}
+.glass{background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-radius:16px;box-shadow:0 8px 30px -10px #13203340,0 0 0 1px #13203314}
+.topbar{position:absolute;left:16px;right:16px;top:16px;height:56px;display:flex;align-items:center;gap:14px;padding:0 16px}
+.logo{font-weight:800;display:flex;gap:8px;align-items:center}.logo b{width:30px;height:30px;border-radius:9px;background:#0b5cad;color:#fff;display:grid;place-items:center}
+.tabs{display:flex;gap:4px;margin-left:18px}.tabs span{padding:8px 13px;border-radius:10px;font-size:13.5px;font-weight:700;color:#4a5568}.tabs .on{background:#0b5cad;color:#fff}
+.left{position:absolute;left:16px;top:88px;width:300px;bottom:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.right{position:absolute;right:16px;top:88px;width:380px;bottom:16px;padding:18px;overflow:hidden}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kv div{background:#f3f6fa;border-radius:12px;padding:10px 12px}.kv small{font-size:11.5px;color:#64748b;font-weight:600}.kv b{display:block;font-size:22px;font-weight:800}
+.lt{font-size:12px;font-weight:800;color:#64748b;letter-spacing:.3px}
+.tog{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;font-weight:600;padding:5px 0}.sw2{width:36px;height:20px;border-radius:10px;background:#0b5cad;position:relative}.sw2:after{content:"";position:absolute;right:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff}.sw2.off{background:#cbd5e1}.sw2.off:after{right:auto;left:2px}
+.al{display:flex;gap:10px;align-items:flex-start;padding:9px;border-radius:12px;font-size:12.5px}
+.gauge{display:flex;align-items:center;gap:14px}.big{font-size:44px;font-weight:800;color:#e5484d;line-height:1}
+.ev{border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;font-size:12.5px;margin-top:8px}
+.btn{height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px}
+.timeline{position:absolute;left:332px;right:412px;bottom:16px;height:74px;padding:10px 16px;display:flex;gap:10px;align-items:center}
+.ti{flex:1;border-left:3px solid;padding-left:10px;font-size:12px}
+/* phone */
+.phone{width:390px;height:844px;border-radius:46px;background:#0d1626;padding:12px;box-shadow:0 30px 60px -20px #13203360}
+.scr{width:100%;height:100%;border-radius:36px;overflow:hidden;position:relative;background:#dde3ea}
+.sb{position:absolute;top:0;left:0;right:0;height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 26px;font-size:14px;font-weight:700;z-index:3}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:26px 26px 0 0;padding:10px 18px 26px;box-shadow:0 -10px 30px -10px #13203340}
+.grab{width:40px;height:5px;border-radius:3px;background:#cbd5e1;margin:0 auto 12px}
+.big-btn{height:58px;border-radius:16px;background:#0b5cad;color:#fff;display:flex;align-items:center;justify-content:center;gap:8px;font-size:17px;font-weight:800}
+.pin{position:absolute;left:50%;top:44%;transform:translate(-50%,-100%);font-size:46px;filter:drop-shadow(0 4px 6px #0005)}
+</style></head><body>
+<div class="board-h"><div><h1>시안 C · 지도 관제형</h1><p>지도가 화면 전체를 차지하고 정보는 떠 있는 패널로. 왼쪽 레이어·현황, 오른쪽 상세 패널, 하단 실시간 알림 — 관제센터형</p></div>
+<div class="sw"><i style="background:#0b5cad"></i><i style="background:#e5484d"></i><i style="background:#f5a524"></i><i style="background:#eab308"></i><i style="background:#f3f6fa"></i><i style="background:#132033"></i></div></div>
+<div class="row">
+<div class="desk">
+  <div id="map"></div>
+  <div class="topbar glass"><div class="logo"><b>◉</b>CITY SIGNAL 관제</div>
+    <div class="tabs"><span>현황판</span><span class="on">지도관제</span><span>신고관리</span><span>이상징후</span><span>업무처리</span><span>분석이력</span></div>
+    <div style="margin-left:auto;display:flex;gap:10px;align-items:center;font-size:13px;color:#64748b">☁ 16℃ · 강수 0mm <span style="width:1px;height:22px;background:#e2e8f0"></span><b style="color:#132033">김관리</b></div></div>
+  <div class="left glass">
+    <div class="lt">실시간 현황</div>
+    <div class="kv"><div><small>오늘 신규</small><b>6</b></div><div><small>검토 대기</small><b style="color:#f5a524">104</b></div><div><small>활성 이상징후</small><b>12</b></div><div><small>고위험</small><b style="color:#e5484d">8</b></div></div>
+    <div class="lt" style="margin-top:4px">레이어</div>
+    <div><div class="tog">시민 신고 <span class="sw2"></span></div><div class="tog">이상징후 그룹 <span class="sw2"></span></div><div class="tog">빗물받이·맨홀 <span class="sw2 off"></span></div><div class="tog">강수 예보 위험 <span class="sw2 off"></span></div></div>
+    <div class="lt" style="margin-top:4px">위험도</div>
+    <div style="display:flex;gap:6px;font-size:12px;font-weight:700"><span style="background:#fdecec;color:#e5484d;padding:5px 10px;border-radius:8px">높음 8</span><span style="background:#fff4e0;color:#b76e00;padding:5px 10px;border-radius:8px">주의 3</span><span style="background:#fef9c3;color:#854d0e;padding:5px 10px;border-radius:8px">관찰 5</span></div>
+    <div class="lt" style="margin-top:4px">긴급 알림</div>
+    <div id="alerts"></div>
+  </div>
+  <div class="right glass">
+    <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700"><span style="color:#0b5cad">이상징후 #181 · 연관 인정</span><span style="color:#94a3b8">✕</span></div>
+    <div style="font-size:21px;font-weight:800;margin:6px 0 12px">공원 산책로 배수 불량 의심</div>
+    <div class="gauge"><div class="big">82</div><div style="font-size:12.5px;color:#64748b">위험도 높음<br>신고 6건 · 11/8 ~ 11/10<br>도로·하수 담당 부서</div></div>
+    <div style="display:flex;height:10px;border-radius:5px;overflow:hidden;margin-top:12px"><i style="flex:22;background:#132033"></i><i style="flex:10;background:#7c3aed"></i><i style="flex:20;background:#e5484d"></i><i style="flex:15;background:#f97316"></i><i style="flex:10;background:#db2777"></i><i style="flex:5;background:#ca8a04"></i><i style="flex:18;background:#e2e8f0"></i></div>
+    <div style="font-size:11.5px;color:#64748b;margin-top:5px">신고 수 22 · 공감 10 · 안전 위험 20 · 위험 요소 15 · 취약 이용자 10 · 단기 집중 5</div>
+    <div class="lt" style="margin-top:14px">AI 원인 추정</div>
+    <div style="font-size:13px;line-height:1.55;margin-top:4px">산책로 저지대의 빗물받이 막힘이나 배수 경사 불량으로 비 온 뒤 물이 빠지지 않는 상황일 가능성이 있습니다.</div>
+    <div class="lt" style="margin-top:12px">연결 근거</div>
+    <div class="ev"><b>산책로가 물에 잠겼어요 ↔ 물가 벤치가 잠겨있어요</b><div style="color:#64748b;margin-top:3px">의미 0.58 · 107m · 3시간 · <b style="color:#0b5cad">AI 연관 90%</b></div></div>
+    <div class="ev"><b>산책로가 물에 잠겼어요 ↔ 자전거도로 침수</b><div style="color:#64748b;margin-top:3px">의미 0.45 · 123m · 26시간 · <b style="color:#0b5cad">AI 연관 82%</b></div></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px"><div class="btn" style="border:1px solid #cbd5e1">오탐 처리</div><div class="btn" style="background:#0b5cad;color:#fff">현장 점검 요청</div></div>
+  </div>
+  <div class="timeline glass">
+    <b style="font-size:12px;color:#64748b;white-space:nowrap">실시간<br>흐름</b>
+    <div class="ti" style="border-color:#e5484d"><b>13:46</b> 새 신고가 '산책로 배수 불량'에 합류 · AI 94%</div>
+    <div class="ti" style="border-color:#f5a524"><b>13:40</b> 위험도 78.8 → 82.5 상승</div>
+    <div class="ti" style="border-color:#0b5cad"><b>11:21</b> 도로하수팀 김주무관 현장 도착</div>
+  </div>
+</div>
+
+<div class="phone"><div class="scr">
+  <div class="sb"><span>9:41</span><span>▮▮ ◖</span></div>
+  <div id="pmap" style="position:absolute;inset:0;bottom:300px"></div>
+  <div style="position:absolute;top:52px;left:16px;right:16px;z-index:2" class="glass"><div style="height:48px;display:flex;align-items:center;padding:0 16px;gap:10px;font-size:14px;color:#64748b">⌕ 주소·장소 검색</div></div>
+  <div class="sheet"><div class="grab"></div>
+    <div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:18px">내 주변 신고 3건</b><span style="font-size:12.5px;color:#64748b">반경 300m</span></div>
+    <div style="display:flex;flex-direction:column;gap:8px;margin:12px 0 16px">
+      <div style="display:flex;gap:10px;align-items:center;font-size:13.5px"><span style="width:10px;height:10px;border-radius:50%;background:#2563eb"></span><b>산책로가 물에 잠겼어요</b><span style="margin-left:auto;color:#64748b;font-size:12px">73m · 현장 확인 중</span></div>
+      <div style="display:flex;gap:10px;align-items:center;font-size:13.5px"><span style="width:10px;height:10px;border-radius:50%;background:#db2777"></span><b>자전거도로 미끄러워요</b><span style="margin-left:auto;color:#64748b;font-size:12px">80m · 공감 4</span></div>
+      <div style="display:flex;gap:10px;align-items:center;font-size:13.5px"><span style="width:10px;height:10px;border-radius:50%;background:#0891b2"></span><b>벤치가 잠겼어요</b><span style="margin-left:auto;color:#64748b;font-size:12px">88m · 공감 2</span></div></div>
+    <div class="big-btn">📍 이 위치에서 신고하기</div>
+    <div style="text-align:center;font-size:12.5px;color:#64748b;margin-top:10px">내 신고 조회 · 처리 완료 38%</div>
+  </div>
+</div></div>
+
+<div class="phone"><div class="scr">
+  <div class="sb"><span>9:41</span><span>▮▮ ◖</span></div>
+  <div id="pmap2" style="position:absolute;inset:0;bottom:250px"></div>
+  <div class="pin">📍</div>
+  <div style="position:absolute;top:52px;left:16px;right:16px;display:flex;gap:6px;z-index:2">
+    <div class="glass" style="flex:1;height:44px;display:flex;align-items:center;padding:0 14px;gap:8px;font-size:14px;font-weight:700"><span style="font-size:18px">‹</span>위치 확인 <span style="margin-left:auto;font-size:12px;color:#64748b">2 / 4</span></div></div>
+  <div class="sheet" style="padding-bottom:30px"><div class="grab"></div>
+    <div style="font-size:12.5px;color:#0b5cad;font-weight:800">2단계 · 위치</div>
+    <div style="font-size:22px;font-weight:800;margin:4px 0">여기가 맞나요?</div>
+    <div style="font-size:14px;color:#4a5568">지도를 움직여 핀을 정확한 위치에 맞춰 주세요</div>
+    <div style="background:#f3f6fa;border-radius:12px;padding:12px 14px;margin:14px 0;font-size:14px;font-weight:700">📍 부산광역시 강서구 명지동 3045-9</div>
+    <div style="display:grid;grid-template-columns:1fr 2fr;gap:8px"><div class="btn" style="border:1px solid #cbd5e1;height:56px">⌖ 현재 위치</div><div class="big-btn">다음</div></div>
+  </div>
+</div></div>
+</div>
+<script>
+const top5=MOCK.clusters.filter(c=>c.status!=="resolved");
+renderMap(map,{zoom:15,style:"Base",center:[35.1315,128.9135],dots:MOCK.reports.filter(r=>r.status!=="resolved"),clusters:top5,pins:top5.slice(0,8),fillOpacity:.2});
+const sel=MOCK.clusters[0];
+renderMap(pmap,{zoom:17,style:"Base",center:[sel.lat,sel.lng],dots:MOCK.reports,dotSize:7});
+renderMap(pmap2,{zoom:18,style:"Base",center:[sel.lat+0.0003,sel.lng]});
+alerts.innerHTML=DATA.alerts.slice(0,3).map(([lv,t,d])=>`<div class="al" style="background:${{high:'#fdecec',mid:'#fff4e0',info:'#eef4fb'}[lv]}"><span style="font-size:14px">${lv==='high'?'⚠':'●'}</span><div><b>${t}</b><div style="color:#64748b;margin-top:2px">${d}</div></div></div>`).join("");
+</script></body></html>

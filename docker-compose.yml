@@ -1,0 +1,34 @@
+services:
+  db:
+    build: ./db
+    environment:
+      POSTGRES_DB: citysignal
+      POSTGRES_USER: citysignal
+      POSTGRES_PASSWORD: citysignal
+    ports:
+      - "5433:5432"   # 호스트 5432는 다른 Postgres가 사용 중
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U citysignal -d citysignal"]
+      interval: 3s
+      retries: 20
+
+  api:
+    build: ./backend
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://citysignal:citysignal@db:5432/citysignal
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+      - uploads:/data/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+volumes:
+  dbdata:
+  uploads:
