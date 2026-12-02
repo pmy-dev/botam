@@ -140,6 +140,23 @@ for (const [name, path, full] of pages) {
   }
   if (name === "admin-17-automation") await p.getByText(/AI 제안 #/).first().waitFor({ timeout: 10000 }).catch(() => {});
   await shot(p, name, { full });
+  if (name === "admin-14-policy") {  // 핵심 발견 상세, 체크 → 확인 → 처리 화면
+    await p.locator("a[href^='/admin/policy/finding/']").first().click();
+    await p.getByText("근거가 된 이상징후").waitFor();
+    await p.evaluate(() => window.scrollTo(0, 0));
+    await shot(p, "admin-14b-policy-finding", { full: true });
+    await p.goBack();
+    const boxes = p.locator("input[type=checkbox]");
+    await boxes.first().waitFor();
+    for (const k of [0, 2, 6, 9]) await boxes.nth(k).check();
+    await p.evaluate(() => window.scrollTo(0, 0));
+    await shot(p, "admin-14-policy", { full: true });  // 체크한 상태로 다시 촬영
+    await p.evaluate(() => window.scrollTo(0, 0));
+    await p.getByRole("button", { name: /확인/ }).click();
+    await p.getByText("선택 항목 처리").waitFor();
+    await p.evaluate(() => window.scrollTo(0, 0));
+    await shot(p, "admin-14c-policy-actions", { full: true });
+  }
   if (name === "admin-13-simulation") {  // 교통 시나리오 → AI 자율 운용 업무 초안 생성
     await p.getByRole("button", { name: /교통/ }).click();
     await p.getByRole("button", { name: /전면 통제/ }).click();

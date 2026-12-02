@@ -17,7 +17,7 @@ import ClusterList from "./admin/ClusterList";
 import ClusterDetail from "./admin/ClusterDetail";
 import Simulation from "./admin/Simulation";
 import Automation from "./admin/Automation";
-import Policy from "./admin/Policy";
+import Policy, { PolicyActions, PolicyFinding } from "./admin/Policy";
 import CitizenLayout from "./citizen/CitizenLayout";
 import CitizenHome from "./citizen/Home";
 import NewReport from "./citizen/NewReport";
@@ -64,6 +64,8 @@ export default function App() {
         <Route path="automation" element={<Automation />} />
         <Route path="precheck" element={<Navigate to="/admin/simulation" replace />} />
         <Route path="policy" element={<Policy />} />
+        <Route path="policy/finding/:idx" element={<PolicyFinding />} />
+        <Route path="policy/actions" element={<PolicyActions />} />
       </Route>
       <Route path="/citizen" element={<CitizenLayout />}>
         <Route index element={<CitizenHome />} />

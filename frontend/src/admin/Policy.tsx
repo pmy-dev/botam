@@ -1,41 +1,75 @@
 import { useEffect, useState } from "react";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { Bar, BarChart, Cell, ResponsiveContainer, XAxis, YAxis } from "recharts";
-import { Building2, Coins, FileBarChart2, RefreshCw, SearchX, Sparkles, Target } from "lucide-react";
+import { ArrowLeft, Building2, Check, ChevronRight, Coins, FileBarChart2, RefreshCw, SearchX, Sparkles, Target } from "lucide-react";
 import { api, type Json } from "../lib/api";
-import { CATEGORY, fmtDate } from "../lib/format";
+import { CATEGORY, fmtDate, riskLevel } from "../lib/format";
 
 const PRI: Record<string, string> = { 상: "bg-red-600", 중: "bg-orange-500", 하: "bg-yellow-500" };
 const NAME_TO_CODE = Object.fromEntries(Object.entries(CATEGORY).map(([k, v]) => [v.name, k]));
+const CHECK_KEY = "policy-checks";
 
-export default function Policy() {
+const dept = (d: string) => `/admin/response?dept=${encodeURIComponent(d)}`;
+/** 제안·데이터 항목의 낱말로 처리할 수 있는 화면을 고른다 (규칙 기반) */
+const ROUTES: [RegExp, { label: string; to: string }[]][] = [
+  [/배수|침수|빗물받이|준설|하수|우수/, [{ label: "디지털트윈 시뮬레이션 · 집중호우", to: "/admin/simulation" }, { label: "대응권고 · 도로·하수 담당 부서", to: dept("도로·하수 담당 부서") }]],
+  [/공사장|세륜|토사|임시보행|임시점용|야간·주말|작업/, [{ label: "디지털트윈 시뮬레이션 · 교통(공사)", to: "/admin/simulation?scenario=traffic" }, { label: "대응권고 · 공사장 관리 담당 부서", to: dept("공사장 관리 담당 부서") }]],
+  [/횡단보도|보도블록|보도|보행|통학/, [{ label: "대응권고 · 도로(보도) 담당 부서", to: dept("도로(보도) 담당 부서") }, { label: "위험도 순위", to: "/admin/risk" }]],
+  [/주정차|신호|교통/, [{ label: "대응권고 · 교통 담당 부서", to: dept("교통 담당 부서") }]],
+  [/가로등|조명|전기|정류장|소등/, [{ label: "대응권고 · 가로등 담당 부서", to: dept("가로등 담당 부서") }]],
+  [/쓰레기|악취|청소|생활환경|방치/, [{ label: "대응권고 · 청소·자원순환 담당 부서", to: dept("청소·자원순환 담당 부서") }]],
+  [/위치|분포|구간별|공간/, [{ label: "지도관제 · 위치별 분포", to: "/admin/map" }]],
+  [/일정|시간대|강우|기상/, [{ label: "디지털트윈 시뮬레이션", to: "/admin/simulation" }]],
+  [/지연|처리 완료율|처리율/, [{ label: "업무처리 · 처리 현황", to: "/admin/tasks" }, { label: "부산 민원 동향 · 처리 기간", to: "/admin/busan" }]],
+  [/정비 전후|효과|재발|추적/, [{ label: "분석이력 · 처리 전후 기록", to: "/admin/history" }, { label: "이상징후 관리", to: "/admin/clusters" }]],
+  [/소유|책임|관리주체|사업시행자/, [{ label: "연계·보안 · 시설물 대장 연계", to: "/admin/security" }, { label: "대응권고 · 시설 관리주체 확인", to: dept("시설 관리주체 확인 필요 (구청 / 사업시행자)") }]],
+];
+function routesFor(text: string) {
+  const out: { label: string; to: string }[] = [];
+  for (const [re, rs] of ROUTES) if (re.test(text)) rs.forEach((r) => { if (!out.some((o) => o.to === r.to)) out.push(r); });
+  return out.length ? out.slice(0, 3) : [{ label: "이상징후 관리", to: "/admin/clusters" }];
+}
+
+function useReport() {
   const [r, setR] = useState<Json>(undefined);
+  useEffect(() => { api.get("/policy/report").then(setR); }, []);
+  return [r, setR] as const;
+}
+
+/** 정책 수요 리포트: 핵심 발견은 우선순위·제목만, 제안·데이터는 체크 후 확인 */
+export default function Policy() {
+  const [r, setR] = useReport();
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
-  useEffect(() => { api.get("/policy/report").then(setR); }, []);
+  const [checks, setChecks] = useState<{ b: number[]; g: number[] }>(() => JSON.parse(sessionStorage.getItem(CHECK_KEY) || '{"b":[],"g":[]}'));
+  const nav = useNavigate();
+  useEffect(() => { sessionStorage.setItem(CHECK_KEY, JSON.stringify(checks)); }, [checks]);
 
   async function regenerate() {
     setBusy(true); setErr("");
-    try { setR(await api.post("/policy/report?days=60")); } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
+    try { setR(await api.post("/policy/report?days=60")); setChecks({ b: [], g: [] }); } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
   }
+  const toggle = (k: "b" | "g", i: number) => setChecks({ ...checks, [k]: checks[k].includes(i) ? checks[k].filter((x) => x !== i) : [...checks[k], i] });
 
-  if (r === undefined) return <div className="p-8 text-slate-400">불러오는 중…</div>;
+  if (r === undefined) return <div className="p-8 text-on-surf-v">불러오는 중…</div>;
   const c = r?.content;
   const cats = r ? Object.entries(r.stats["유형별 신고"]).map(([name, count]) => ({ name, count, code: NAME_TO_CODE[name] })) : [];
+  const n = checks.b.length + checks.g.length;
 
   return (
     <div className="space-y-4 p-6">
       <div className="flex items-end justify-between">
         <div>
           <h1 className="text-xl font-extrabold tracking-tight text-on-surf">정책 수요 리포트</h1>
-          <p className="mt-0.5 text-sm text-slate-500">개별 민원 처리를 넘어, 반복·구조적 도시문제를 정책·예산·정비 사업 수요로 정리합니다.</p>
+          <p className="mt-0.5 text-sm text-on-surf-v">반복·구조적 도시문제를 정책·예산·정비 사업 수요로 정리합니다. 항목을 누르면 상세 내용으로 이동합니다.</p>
         </div>
         <button onClick={regenerate} disabled={busy} className="btn-ghost"><RefreshCw size={15} className={busy ? "animate-spin" : ""} /> {r ? "다시 생성" : "리포트 생성"}</button>
       </div>
       {err && <div className="text-sm text-red-600">{err}</div>}
-      {!r && <div className="card p-8 text-center text-slate-500">아직 생성된 리포트가 없습니다.</div>}
+      {!r && <div className="card p-8 text-center text-on-surf-v">아직 생성된 리포트가 없습니다.</div>}
 
       {r && (
-        <div className="grid grid-cols-[1fr_320px] gap-4">
+        <div className="grid grid-cols-[1fr_340px] gap-4">
           <div className="space-y-4">
             <div className="card bg-gradient-to-br from-navy-800 to-navy-900 p-6 text-white ring-0">
               <div className="flex items-center gap-2 text-xs font-semibold text-signal-300"><FileBarChart2 size={14} /> {r.stats["기간"]} · 부산 에코델타시티</div>
@@ -48,28 +82,14 @@ export default function Policy() {
               </div>
             </div>
 
-            <div className="space-y-3">
+            <div className="card overflow-hidden">
+              <div className="px-5 pb-2 pt-4 text-[15px] font-bold text-on-surf">핵심 발견 {c.key_findings.length}건</div>
               {c.key_findings.map((f: Json, i: number) => (
-                <div key={i} className="card p-5">
-                  <div className="flex items-start gap-3">
-                    <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-lg text-xs font-extrabold text-white ${PRI[f.priority]}`}>{f.priority}</span>
-                    <div className="min-w-0 flex-1">
-                      <h3 className="text-[16px] font-bold text-on-surf">{f.title}</h3>
-                      <p className="mt-1 text-[13px] leading-relaxed text-slate-500">{f.evidence}</p>
-                      <div className="mt-3 grid grid-cols-2 gap-3">
-                        <div className="rounded-xl bg-navy-50 p-3">
-                          <div className="flex items-center gap-1 text-xs font-bold text-navy-700"><Target size={13} /> 정책 수요</div>
-                          <p className="mt-1 text-[13px] leading-relaxed text-slate-700">{f.policy_need}</p>
-                        </div>
-                        <div className="rounded-xl bg-emerald-50 p-3">
-                          <div className="flex items-center gap-1 text-xs font-bold text-emerald-800"><Sparkles size={13} /> 제안 조치</div>
-                          <p className="mt-1 text-[13px] leading-relaxed text-slate-700">{f.suggested_action}</p>
-                        </div>
-                      </div>
-                      <div className="mt-2 flex items-center gap-1 text-xs text-slate-500"><Building2 size={12} /> {f.department}</div>
-                    </div>
-                  </div>
-                </div>
+                <Link key={i} to={`/admin/policy/finding/${i}`} className="group flex items-center gap-3 border-t border-surf-3 px-5 py-3.5 transition hover:bg-surf-1">
+                  <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg text-[13px] font-extrabold text-white ${PRI[f.priority]}`}>{f.priority}</span>
+                  <span className="min-w-0 flex-1 truncate text-[15px] font-bold text-on-surf">{f.title}</span>
+                  <ChevronRight size={18} className="shrink-0 text-on-surf-v group-hover:text-navy-800" />
+                </Link>
               ))}
             </div>
           </div>
@@ -77,7 +97,7 @@ export default function Policy() {
           <div className="space-y-4">
             <div className="card p-4">
               <h2 className="text-[15px] font-bold text-on-surf">유형별 신고</h2>
-              <div className="mt-2 h-60">
+              <div className="mt-2 h-56">
                 <ResponsiveContainer>
                   <BarChart data={cats} layout="vertical" margin={{ left: 4, right: 12 }}>
                     <XAxis type="number" hide />
@@ -87,20 +107,142 @@ export default function Policy() {
                 </ResponsiveContainer>
               </div>
             </div>
+
             <div className="card p-4">
-              <h2 className="flex items-center gap-1.5 text-[15px] font-bold text-on-surf"><Coins size={16} className="text-amber-600" /> 예산·정비 사업 제안</h2>
-              <ul className="mt-2 space-y-1.5 text-[13px] leading-relaxed text-slate-700">{c.budget_suggestions.map((s: string) => <li key={s}>· {s}</li>)}</ul>
+              <CheckList title="예산·정비 사업 제안" icon={<Coins size={16} className="text-amber-600" />} items={c.budget_suggestions} picked={checks.b} onToggle={(i) => toggle("b", i)} />
+              <div className="my-4 border-t border-surf-3" />
+              <CheckList title="추가로 필요한 데이터" icon={<SearchX size={16} className="text-on-surf-v" />} items={c.data_gaps} picked={checks.g} onToggle={(i) => toggle("g", i)} />
+              <button disabled={n === 0} onClick={() => nav(`/admin/policy/actions?b=${checks.b.join(",")}&g=${checks.g.join(",")}`)}
+                className="btn-primary mt-4 w-full disabled:opacity-40"><Check size={15} /> 확인 · 선택한 {n}건 처리하기</button>
+              {n === 0 && <p className="mt-1.5 text-center text-[11.5px] text-on-surf-v">처리할 항목을 체크하세요</p>}
             </div>
-            <div className="card p-4">
-              <h2 className="flex items-center gap-1.5 text-[15px] font-bold text-on-surf"><SearchX size={16} className="text-slate-500" /> 추가로 필요한 데이터</h2>
-              <ul className="mt-2 space-y-1.5 text-[13px] leading-relaxed text-slate-600">{c.data_gaps.map((s: string) => <li key={s}>· {s}</li>)}</ul>
-            </div>
-            <div className="text-[11px] leading-relaxed text-slate-400">
+            <div className="text-[11px] leading-relaxed text-on-surf-v">
               생성 {fmtDate(r.created_at)} · {r.llm_model}<br />제공된 통계만 근거로 AI가 작성했으며, 정책 결정 전 담당자 검토가 필요합니다.
             </div>
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+function CheckList({ title, icon, items, picked, onToggle }: { title: string; icon: React.ReactNode; items: string[]; picked: number[]; onToggle: (i: number) => void }) {
+  return (
+    <div>
+      <h2 className="flex items-center gap-1.5 text-[15px] font-bold text-on-surf">{icon} {title}</h2>
+      <div className="mt-2 space-y-1.5">
+        {items.map((s, i) => (
+          <label key={i} className={`flex cursor-pointer items-start gap-2.5 rounded-xl p-2.5 text-[13px] leading-relaxed transition ${picked.includes(i) ? "bg-sc text-on-sc" : "bg-surf-1 text-on-surf hover:bg-surf-2"}`}>
+            <input type="checkbox" checked={picked.includes(i)} onChange={() => onToggle(i)} className="mt-1 h-4 w-4 shrink-0 accent-navy-800" />
+            <span>{s}</span>
+          </label>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** 핵심 발견 상세 */
+export function PolicyFinding() {
+  const { idx } = useParams();
+  const [r] = useReport();
+  const [clusters, setClusters] = useState<Json[]>([]);
+  useEffect(() => { api.get("/clusters").then(setClusters); }, []);
+  if (r === undefined) return <div className="p-8 text-on-surf-v">불러오는 중…</div>;
+  const f = r?.content?.key_findings?.[Number(idx)];
+  if (!f) return <div className="p-8 text-on-surf-v">항목을 찾을 수 없습니다. <Link to="/admin/policy" className="font-bold text-navy-800">목록으로</Link></div>;
+  const quoted = [...f.evidence.matchAll(/'([^']+)'/g)].map((m) => m[1]);
+  // AI가 이상징후 제목을 다시 쓰면 리포트 속 이름과 조금 달라질 수 있어, 낱말이 절반 이상 겹치면 같은 것으로 본다
+  const STOP = new Set(["의심", "인근", "및", "앞", "이상"]);
+  const grams = (t: string) => new Set(t.split(/[·\s]+/).filter((w) => w && !STOP.has(w)).flatMap((w) => w.length > 2 ? [...Array(w.length - 1)].map((_, k) => w.slice(k, k + 2)) : [w]));
+  const score = (a: string, b: string) => { const A = grams(a), B = grams(b); return [...A].filter((w) => B.has(w)).length / Math.max(1, Math.min(A.size, B.size)); };
+  const related = [...new Map(quoted.map((q) => {
+    const best = clusters.map((c) => ({ c, s: c.title === q ? 1 : score(c.title, q) })).sort((x, y) => y.s - x.s)[0];
+    return best && best.s >= 0.5 ? [best.c.id, best.c] : null;
+  }).filter((x): x is [number, Json] => !!x)).values()];
+  return (
+    <div className="space-y-4 p-6">
+      <Link to="/admin/policy" className="inline-flex items-center gap-1 text-sm font-semibold text-on-surf-v hover:text-navy-800"><ArrowLeft size={15} /> 정책 수요 리포트</Link>
+      <div className="card flex items-start gap-4 p-6">
+        <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl text-[17px] font-extrabold text-white ${PRI[f.priority]}`}>{f.priority}</span>
+        <div className="min-w-0 flex-1">
+          <div className="text-[12px] font-bold text-navy-800">핵심 발견 {Number(idx) + 1} · {r.stats["기간"]}</div>
+          <h1 className="mt-1 text-[22px] font-extrabold leading-snug text-on-surf">{f.title}</h1>
+          <p className="mt-2 text-[14px] leading-relaxed text-on-surf-v">{f.evidence}</p>
+        </div>
+      </div>
+      <div className="grid grid-cols-2 gap-4">
+        <div className="card p-5">
+          <div className="flex items-center gap-1.5 text-[13px] font-bold text-navy-800"><Target size={15} /> 정책 수요</div>
+          <p className="mt-2 text-[15px] leading-relaxed text-on-surf">{f.policy_need}</p>
+        </div>
+        <div className="card p-5">
+          <div className="flex items-center gap-1.5 text-[13px] font-bold text-teal-d"><Sparkles size={15} /> 제안 조치</div>
+          <p className="mt-2 text-[15px] leading-relaxed text-on-surf">{f.suggested_action}</p>
+        </div>
+      </div>
+      <div className="grid grid-cols-[1fr_360px] gap-4">
+        <div className="card p-5">
+          <div className="text-[13px] font-bold text-on-surf">근거가 된 이상징후 {related.length}개</div>
+          <div className="mt-2 space-y-2">
+            {related.length === 0 && <div className="text-[13px] text-on-surf-v">리포트 문장에서 이상징후를 찾지 못했습니다.</div>}
+            {related.map((c) => (
+              <Link key={c.id} to={`/admin/clusters/${c.id}`} className="flex items-center gap-3 rounded-xl bg-surf-1 p-3 hover:bg-surf-2">
+                <span className="grid h-9 w-10 place-items-center rounded-lg text-[14px] font-extrabold text-white" style={{ background: riskLevel(c.risk_score).color }}>{Math.round(c.risk_score)}</span>
+                <span className="min-w-0 flex-1 truncate text-[14px] font-bold text-on-surf">{c.title}</span>
+                <span className="text-[12px] text-on-surf-v">신고 {c.report_count}건</span>
+                <ChevronRight size={15} className="text-on-surf-v" />
+              </Link>
+            ))}
+          </div>
+        </div>
+        <div className="card p-5">
+          <div className="flex items-center gap-1.5 text-[13px] font-bold text-on-surf"><Building2 size={15} /> 담당 부서</div>
+          <div className="mt-1 text-[17px] font-extrabold text-on-surf">{f.department}</div>
+          <div className="mt-3 grid gap-2">
+            <Link to={dept(f.department)} className="btn-primary">이 부서 대응권고 보기 <ChevronRight size={15} /></Link>
+            <Link to={`/admin/tasks?dept=${encodeURIComponent(f.department)}`} className="btn-ghost">이 부서 업무 목록</Link>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** 체크한 제안·데이터 항목을 처리할 화면으로 연결 */
+export function PolicyActions() {
+  const [sp] = useSearchParams();
+  const [r] = useReport();
+  if (r === undefined) return <div className="p-8 text-on-surf-v">불러오는 중…</div>;
+  const parse = (k: string) => (sp.get(k) || "").split(",").filter(Boolean).map(Number);
+  const c = r?.content;
+  const groups = [
+    { title: "예산·정비 사업 제안", icon: <Coins size={16} className="text-amber-600" />, items: parse("b").map((i) => c?.budget_suggestions?.[i]).filter(Boolean) as string[] },
+    { title: "추가로 필요한 데이터", icon: <SearchX size={16} className="text-on-surf-v" />, items: parse("g").map((i) => c?.data_gaps?.[i]).filter(Boolean) as string[] },
+  ];
+  return (
+    <div className="space-y-4 p-6">
+      <Link to="/admin/policy" className="inline-flex items-center gap-1 text-sm font-semibold text-on-surf-v hover:text-navy-800"><ArrowLeft size={15} /> 정책 수요 리포트 (체크 유지)</Link>
+      <div>
+        <h1 className="text-xl font-extrabold tracking-tight text-on-surf">선택 항목 처리</h1>
+        <p className="mt-0.5 text-sm text-on-surf-v">체크한 항목마다 처리할 수 있는 화면을 연결했습니다. 버튼을 누르면 해당 화면으로 이동합니다.</p>
+      </div>
+      {groups.map((g) => g.items.length > 0 && (
+        <div key={g.title} className="card p-5">
+          <h2 className="flex items-center gap-1.5 text-[15px] font-bold text-on-surf">{g.icon} {g.title} {g.items.length}건</h2>
+          <div className="mt-3 space-y-2.5">
+            {g.items.map((s, i) => (
+              <div key={i} className="rounded-xl bg-surf-1 p-4">
+                <p className="text-[14px] leading-relaxed text-on-surf">{s}</p>
+                <div className="mt-2.5 flex flex-wrap gap-2">
+                  {routesFor(s).map((rt) => <Link key={rt.to} to={rt.to} className="btn-primary py-1.5 text-[12.5px]">{rt.label} <ChevronRight size={13} /></Link>)}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+      {groups.every((g) => g.items.length === 0) && <div className="card p-6 text-on-surf-v">선택한 항목이 없습니다.</div>}
     </div>
   );
 }

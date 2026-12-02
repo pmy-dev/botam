@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { Circle, CircleMarker, Marker, Tooltip } from "react-leaflet";
 import L from "leaflet";
 import type { Map as LMap } from "leaflet";
@@ -32,7 +32,8 @@ const centerIcon = L.divIcon({
 
 /** 디지털트윈 시나리오 시뮬레이션 (5-2 필요기술: 재난·교통 시뮬레이션 + AI 자율 운용) */
 export default function Simulation() {
-  const [scenario, setScenario] = useState<"rain" | "traffic">("rain");
+  const [sp] = useSearchParams();
+  const [scenario, setScenario] = useState<"rain" | "traffic">(sp.get("scenario") === "traffic" ? "traffic" : "rain");
   const [rain, setRain] = useState("50");
   const [mode, setMode] = useState("peak");
   const [site, setSite] = useState<number | null>(null);
