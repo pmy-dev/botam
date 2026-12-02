@@ -16,6 +16,7 @@ services:
 
   api:
     build: ./backend
+    restart: unless-stopped  # 서버가 죽어도 자동 재기동 (시연 안정성)
     env_file: .env
     environment:
       DATABASE_URL: postgresql+psycopg://citysignal:citysignal@db:5432/citysignal

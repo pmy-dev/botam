@@ -1,5 +1,6 @@
 """신고 1건 분석: 구조화(LLM, 실패 시 규칙 기반) + 임베딩(OpenAI, 없으면 mock) → report_analyses 저장."""
 
+from sqlalchemy import update
 from sqlalchemy.orm import Session
 
 from ..categories import KEYWORDS
@@ -50,8 +51,9 @@ def analyze_report(db: Session, report: CitizenReport) -> ReportAnalysis:
     analysis.llm_model = llm_model
     analysis.embed_model = embed_model_name()
     db.add(analysis)
-    if report.status in ("received", "analyzing"):  # 분석 중 시민이 취소한 경우 등은 상태를 덮어쓰지 않음
-        report.status = "reviewing"
+    # 분석 중 시민이 취소한 경우 등은 덮어쓰지 않도록, 메모리의 옛 상태가 아니라 DB의 현재 상태를 조건으로 갱신
+    db.execute(update(CitizenReport).where(CitizenReport.id == report.id,
+                                           CitizenReport.status.in_(["received", "analyzing"])).values(status="reviewing"))
     db.commit()
     return analysis
 

@@ -38,8 +38,23 @@ def verify_password(pw: str, stored: str) -> bool:
     return hmac.compare_digest(hash_password(pw, salt), stored)
 
 
+def _signing_key() -> bytes:
+    """SECRET_KEY 가 비었거나 기본값·짧은 값이면 실행마다 무작위 키를 쓴다 (빈 키로 세션 위조되는 것 방지)."""
+    k = settings.secret_key or ""
+    if len(k) < 16 or k == "dev-only-change-me":
+        global _FALLBACK_KEY
+        if _FALLBACK_KEY is None:
+            _FALLBACK_KEY = secrets.token_bytes(32)
+            print("WARNING: SECRET_KEY 미설정 — 임시 무작위 키 사용 (서버 재시작 시 로그인 세션 초기화). .env 에 32자 이상 무작위 값을 넣으세요.")
+        return _FALLBACK_KEY
+    return k.encode()
+
+
+_FALLBACK_KEY: bytes | None = None
+
+
 def _sign(payload: bytes) -> str:
-    return hmac.new(settings.secret_key.encode(), payload, hashlib.sha256).hexdigest()
+    return hmac.new(_signing_key(), payload, hashlib.sha256).hexdigest()
 
 
 def make_token(user_id: int) -> str:
