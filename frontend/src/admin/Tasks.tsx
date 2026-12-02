@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { CalendarClock, Download, User } from "lucide-react";
+import { Link, useSearchParams } from "react-router-dom";
+import { Building2, CalendarClock, Download, User, X } from "lucide-react";
 import { api, type Json } from "../lib/api";
 import { fmtDate, riskLevel } from "../lib/format";
 import { PageHeader, TASK_STATUS } from "../components/ui";
@@ -11,14 +11,18 @@ export default function Tasks() {
   const [all, setAll] = useState<Json[]>([]);
   const [me, setMe] = useState<Json>(null);
   const [mine, setMine] = useState(false);
+  const [sp, setSp] = useSearchParams();
+  const dept = sp.get("dept");
   useEffect(() => { api.get("/tasks").then(setAll); api.get("/auth/me").then((u) => { setMe(u); setMine(u.role === "staff"); }); }, []);
-  const tasks = mine && me ? all.filter((t) => t.assignee === me.name || (!t.assignee && t.department === me.department)) : all;
+  const byMe = mine && me ? all.filter((t) => t.assignee === me.name || (!t.assignee && t.department === me.department)) : all;
+  const tasks = dept ? byMe.filter((t) => t.department === dept) : byMe;
   const now = Date.now();
 
   return (
     <div className="space-y-4 p-6">
       <PageHeader title="업무처리" desc="현장 점검 업무의 담당자 지정과 진행 상태를 관리합니다. 카드를 누르면 업무 상세(담당자 지정·상태 변경·점검 결과 입력)로 이동합니다."
-        right={<div className="flex items-center gap-2">
+        right={<div className="flex shrink-0 items-center gap-2 whitespace-nowrap">
+          {dept && <button onClick={() => setSp({})} className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-sc px-3 py-1.5 text-xs font-bold text-on-sc" title="부서 필터 해제"><Building2 size={13} /> {dept} <X size={13} /></button>}
           <label className="flex items-center gap-1.5 rounded-xl bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 ring-1 ring-outline-v"><input type="checkbox" checked={mine} onChange={(e) => setMine(e.target.checked)} className="accent-navy-800" /> 내 업무만{me ? ` (${me.name})` : ""}</label>
           <a href="/api/export/tasks.csv" className="btn-ghost py-1.5 text-xs"><Download size={13} /> 업무 CSV</a>
         </div>} />

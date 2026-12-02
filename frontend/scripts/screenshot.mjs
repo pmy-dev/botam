@@ -120,6 +120,10 @@ for (const [name, path, full] of pages) {
     await p.locator("tbody tr").first().click();
     await p.evaluate(() => window.scrollTo(0, 0));
   }
+  if (name === "admin-09-response") {  // 1위 이상징후를 펼쳐 AI 권고·점검 항목을 함께 보여줌
+    await p.locator(".card div.cursor-pointer").first().waitFor();
+    await p.locator(".card div.cursor-pointer").first().click();
+  }
   if (name === "admin-08-risk") {  // 1위 이상징후를 펼쳐 점수 구성 요인을 함께 보여줌
     await p.locator(".card button").first().waitFor();
     await p.locator(".card button").first().click();
