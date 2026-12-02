@@ -31,6 +31,14 @@ export default function ClusterDetail() {
   const [splitMode, setSplitMode] = useState(false);
   const [picked, setPicked] = useState<number[]>([]);
   const [open, setOpen] = useState<number | null>(null);
+  const [flash, setFlash] = useState<number | null>(null);
+  // 지도 번호를 누르면 아래 신고 표에서 해당 신고를 펼치고 그 위치로 이동
+  function focusReport(rid: number) {
+    setOpen(rid);
+    setFlash(rid);
+    requestAnimationFrame(() => document.getElementById(`report-row-${rid}`)?.scrollIntoView({ behavior: "smooth", block: "center" }));
+    setTimeout(() => setFlash((f) => (f === rid ? null : f)), 1800);
+  }
   const [more, setMore] = useState(false);
   const [allChecks, setAllChecks] = useState(false);
   const load = () => api.get(`/clusters/${id}`).then(setC);
@@ -164,8 +172,9 @@ export default function ClusterDetail() {
               </CircleMarker>
             ))}
             {members.map((m: Json) => (
-              <Marker key={m.id} position={[m.lat, m.lng]} icon={numIcon(idx[m.id], CATEGORY[m.category]?.color)}>
-                <Tooltip>{idx[m.id]}. {m.title}</Tooltip>
+              <Marker key={m.id} position={[m.lat, m.lng]} icon={numIcon(idx[m.id], CATEGORY[m.category]?.color)}
+                eventHandlers={{ click: () => focusReport(m.id) }}>
+                <Tooltip>{idx[m.id]}. {m.title} · 눌러서 신고 보기</Tooltip>
               </Marker>
             ))}
           </BaseMap>
@@ -239,8 +248,8 @@ export default function ClusterDetail() {
               const top = edges[0]; const isOpen = open === m.id;
               return (
                 <Fragment key={m.id}>
-                  <tr onClick={() => setOpen(isOpen ? null : m.id)}
-                    className={`cursor-pointer border-t border-surf-3 hover:bg-surf-1 ${picked.includes(m.id) ? "bg-amber-50" : isOpen ? "bg-surf-1" : ""}`}>
+                  <tr id={`report-row-${m.id}`} onClick={() => setOpen(isOpen ? null : m.id)}
+                    className={`cursor-pointer border-t border-surf-3 transition-colors duration-700 hover:bg-surf-1 ${flash === m.id ? "bg-sun-l" : picked.includes(m.id) ? "bg-amber-50" : isOpen ? "bg-surf-1" : ""}`}>
                     {splitMode && (
                       <td onClick={(e) => e.stopPropagation()}>
                         <input type="checkbox" checked={picked.includes(m.id)} className="h-4 w-4 accent-amber-600"
@@ -329,7 +338,7 @@ export default function ClusterDetail() {
 function FacilityLayerNote({ facilities }: { facilities: Json[] }) {
   return (
     <div className="flex items-center justify-between border-t border-surf-3 px-4 py-2.5 text-[11px] text-slate-500">
-      <span>번호 = 연결된 신고 · 점선 = AI가 인정한 연결</span>
+      <span>번호 = 연결된 신고 (누르면 아래 신고로 이동) · 점선 = AI가 인정한 연결</span>
       <span>반경 내 시설물 {facilities.length}개 (가상 시설물 레이어)</span>
     </div>
   );
