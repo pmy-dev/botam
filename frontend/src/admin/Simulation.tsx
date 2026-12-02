@@ -160,7 +160,7 @@ export default function Simulation() {
                 {(d.action_details ?? []).length === 0 && <div className="text-[13px] text-on-surf-v">이 조건에서는 사전 조치가 필요하지 않습니다.</div>}
                 {(d.action_details ?? []).map((a: Json, i: number) => (
                   <button key={a.key} onClick={() => setPanel({ kind: "action", i })} title="눌러서 담당 부서·처리 방법 보기"
-                    className="group flex w-full items-center gap-3 rounded-2xl border border-[#cde3df] bg-teal-l px-3.5 py-3 text-left shadow-sm transition hover:-translate-y-px hover:border-navy-500 hover:bg-sc hover:shadow-md">
+                    className="group flex w-full items-center gap-3 rounded-xl bg-surf-1 p-3 text-left transition hover:bg-surf-2">
                     <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-navy-800 text-[14px] font-extrabold text-white">{i + 1}</span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-[13.5px] font-bold leading-snug text-on-surf">{a.title}</span>
