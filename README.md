@@ -21,7 +21,7 @@ CITY SIGNAL AI는 신고의 **의미·위치·시간**을 비교해 같은 원�
 
 | 자료 | 파일 |
 |---|---|
-| 시연 영상 (2분 55초) | [`screenshots/CITY_SIGNAL_AI_시연영상.mp4`](screenshots/CITY_SIGNAL_AI_시연영상.mp4) |
+| 시연 영상 (3분) | [`screenshots/CITY_SIGNAL_AI_시연영상.mp4`](screenshots/CITY_SIGNAL_AI_시연영상.mp4) |
 | 화면 설계·시제품 화면 모음 | [`screenshots/CITY_SIGNAL_AI_화면설계_시제품.pdf`](screenshots/CITY_SIGNAL_AI_화면설계_시제품.pdf) |
 | 기술·적용 계획서 작성안 | [`docs/기술적용계획서_작성안.md`](docs/기술적용계획서_작성안.md) |
 | 시스템 구성도 / AI 분석 흐름도 | [`docs/figures/`](docs/figures/) |
