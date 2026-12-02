@@ -147,6 +147,11 @@ for (const [name, path, full] of pages) {
     await p.getByRole("button", { name: /업무 초안 만들기/ }).click();
     await p.getByText(/업무 초안 [0-9]+건/).waitFor();
     await shot(p, "admin-13b-simulation-traffic", { full: true });
+    await p.evaluate(() => window.scrollTo(0, 0));
+    await p.locator("button[title='눌러서 담당 부서·처리 방법 보기']").nth(1).click();  // 사전 조치 상세
+    await p.getByText("사전 조치 상세").waitFor();
+    await shot(p, "admin-13c-simulation-action");
+    await p.getByTitle("닫기").click();
   }
   if (name === "admin-01-overview") {  // 경보 센터
     await p.getByTitle("경보").click();
