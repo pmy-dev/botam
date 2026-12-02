@@ -156,17 +156,20 @@ export default function Simulation() {
 
             <div className="card p-4">
               <h2 className="flex items-center gap-1.5 text-[15px] font-bold text-on-surf"><ListChecks size={16} className="text-navy-800" /> AI 권고 사전 조치</h2>
-              <div className="mt-2 space-y-1.5">
+              <div className="mt-3 space-y-2">
                 {(d.action_details ?? []).length === 0 && <div className="text-[13px] text-on-surf-v">이 조건에서는 사전 조치가 필요하지 않습니다.</div>}
                 {(d.action_details ?? []).map((a: Json, i: number) => (
                   <button key={a.key} onClick={() => setPanel({ kind: "action", i })} title="눌러서 담당 부서·처리 방법 보기"
-                    className="group flex w-full gap-2.5 rounded-xl px-2.5 py-2 text-left text-[13px] transition hover:bg-surf-2">
-                    <b className="text-navy-800">{i + 1}</b>
+                    className="group flex w-full items-center gap-3 rounded-2xl border border-[#cde3df] bg-teal-l px-3.5 py-3 text-left shadow-sm transition hover:-translate-y-px hover:border-navy-500 hover:bg-sc hover:shadow-md">
+                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-navy-800 text-[14px] font-extrabold text-white">{i + 1}</span>
                     <span className="min-w-0 flex-1">
-                      <span className="block text-on-surf">{a.title}</span>
-                      <span className="mt-0.5 flex items-center gap-1 text-[11.5px] font-semibold text-navy-800"><Building2 size={11} /> {a.department} · {a.when}</span>
+                      <span className="block text-[13.5px] font-bold leading-snug text-on-surf">{a.title}</span>
+                      <span className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11.5px] font-semibold">
+                        <span className="flex items-center gap-1 rounded-full bg-navy-800 px-2 py-0.5 text-white"><Building2 size={11} /> {a.department}</span>
+                        <span className="rounded-full bg-sun-l px-2 py-0.5 text-[#7a4b00]">{a.when}</span>
+                      </span>
                     </span>
-                    <ChevronRight size={15} className="mt-0.5 shrink-0 text-on-surf-v opacity-40 group-hover:opacity-100" />
+                    <span className="flex shrink-0 items-center gap-0.5 rounded-full bg-navy-800/10 px-2.5 py-1 text-[11.5px] font-bold text-navy-800 group-hover:bg-navy-800 group-hover:text-white">상세 <ChevronRight size={13} /></span>
                   </button>
                 ))}
               </div>
