@@ -120,6 +120,10 @@ for (const [name, path, full] of pages) {
     await p.locator("tbody tr").first().click();
     await p.evaluate(() => window.scrollTo(0, 0));
   }
+  if (name === "admin-08-risk") {  // 1위 이상징후를 펼쳐 점수 구성 요인을 함께 보여줌
+    await p.locator(".card button").first().waitFor();
+    await p.locator(".card button").first().click();
+  }
   if (name === "admin-11-task-detail") {  // 점검 항목 일부 체크 → AI 시민 회신 초안
     const boxes = p.locator("label:has(input[type=checkbox])");
     await boxes.first().waitFor();
