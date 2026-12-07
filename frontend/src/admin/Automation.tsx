@@ -90,24 +90,6 @@ export default function Automation() {
             </div>
           </div>
 
-          <div className="card p-5">
-            <h2 className="text-[15px] font-bold text-on-surf">최근 판단 이력</h2>
-            <table className="mt-2 w-full text-[13px]">
-              <thead><tr className="text-left text-[12px] text-on-surf-v"><th className="py-2">결과</th><th>규칙</th><th>업무 초안</th><th>판단</th><th>업무</th></tr></thead>
-              <tbody>
-                {d.decided.length === 0 && <tr><td colSpan={5} className="py-3 text-on-surf-v">아직 판단 이력이 없습니다.</td></tr>}
-                {d.decided.map((p: Json) => (
-                  <tr key={p.id} className="border-t border-surf-3">
-                    <td className="py-2.5"><span className={`chip ${p.status === "approved" ? "bg-emerald-50 text-emerald-700" : "bg-surf-2 text-on-surf-v"}`}>{p.status === "approved" ? "승인" : "반려"}</span></td>
-                    <td className="text-on-surf-v">{p.rule_name}</td>
-                    <td className="font-semibold text-on-surf">{p.title}</td>
-                    <td className="text-on-surf-v">{p.decided_by} · {fmtDate(p.decided_at)}</td>
-                    <td>{p.task_id ? <Link to={`/admin/tasks/${p.task_id}`} className="font-semibold text-navy-800 hover:underline">업무 #{p.task_id}</Link> : p.note ?? "-"}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
         </div>
 
         <div className="space-y-4">
@@ -124,7 +106,7 @@ export default function Automation() {
               {d.rules.map((r: Json) => (
                 <div key={r.key} className="rounded-xl bg-surf-1 p-3">
                   <div className="flex items-center gap-2">
-                    <span className={`chip ${RULE_CLS[r.key]}`}>{r.name}</span>
+                    <span className={`rounded-lg px-2.5 py-1 text-[14.5px] font-extrabold ${RULE_CLS[r.key]}`}>{r.name}</span>
                     <button onClick={() => act(() => api.patch(`/automation/rules/${r.key}`, { enabled: !r.enabled }), r.enabled ? "규칙을 껐습니다." : "규칙을 켰습니다.")}
                       className={`ml-auto h-6 w-11 rounded-full p-0.5 transition ${r.enabled ? "bg-navy-800" : "bg-outline-v"}`} title={r.enabled ? "켜짐" : "꺼짐"}>
                       <span className={`block h-5 w-5 rounded-full bg-white transition ${r.enabled ? "translate-x-5" : ""}`} />
@@ -141,6 +123,24 @@ export default function Automation() {
           </div>
         </div>
       </div>
+        <div className="card p-5">
+          <h2 className="text-[15px] font-bold text-on-surf">최근 판단 이력</h2>
+          <table className="mt-2 w-full table-fixed whitespace-nowrap text-[13px]">
+            <thead><tr className="text-left text-[12px] text-on-surf-v"><th className="w-16 py-2">결과</th><th className="w-52">규칙</th><th>업무 초안</th><th className="w-48">판단</th><th className="w-72">업무</th></tr></thead>
+            <tbody>
+              {d.decided.length === 0 && <tr><td colSpan={5} className="py-3 text-on-surf-v">아직 판단 이력이 없습니다.</td></tr>}
+              {d.decided.map((p: Json) => (
+                <tr key={p.id} className="border-t border-surf-3">
+                  <td className="py-2.5"><span className={`chip ${p.status === "approved" ? "bg-emerald-50 text-emerald-700" : "bg-surf-2 text-on-surf-v"}`}>{p.status === "approved" ? "승인" : "반려"}</span></td>
+                  <td className="truncate pr-3 text-on-surf-v">{p.rule_name}</td>
+                  <td className="truncate pr-3 font-semibold text-on-surf" title={p.title}>{p.title}</td>
+                  <td className="pr-3 text-on-surf-v">{p.decided_by} · {fmtDate(p.decided_at)}</td>
+                  <td className="truncate" title={p.note ?? undefined}>{p.task_id ? <Link to={`/admin/tasks/${p.task_id}`} className="font-semibold text-navy-800 hover:underline">업무 #{p.task_id}</Link> : p.note ?? "-"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
     </div>
   );
 }
