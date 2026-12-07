@@ -37,7 +37,7 @@ const go = (path) => p.goto(`${BASE}${path}`);
 
 // ---------------------------------------------------------------- 01 시민 앱 (제출용 촬영본 재사용: 실제 접수 흐름)
 mkdirSync(`${ROOT}01_시민앱`, { recursive: true });
-const CIT = { "citizen-01-home": "홈", "citizen-02a-step1-category": "신고 1단계 · 불편 유형", "citizen-02b-step2-location": "신고 2단계 · 위치",
+const CIT = { "citizen-01-home": "홈", "citizen-01b-stats-reports": "우리 동네 현황 · 접수된 신고", "citizen-01c-stats-resolved": "우리 동네 현황 · 처리 완료", "citizen-01d-stats-issues": "우리 동네 현황 · AI가 찾은 숨은 문제", "citizen-01e-issue-detail": "숨은 문제 상세 · 처리 단계", "citizen-02a-step1-category": "신고 1단계 · 불편 유형", "citizen-02b-step2-location": "신고 2단계 · 위치",
   "citizen-03-similar": "신고 3단계 · 근처 비슷한 신고 안내", "citizen-03b-step4-confirm": "신고 4단계 · 확인·동의", "citizen-04-done": "접수 완료",
   "citizen-05-lookup": "내 신고 조회 · 처리 단계" };
 let ci = 0;

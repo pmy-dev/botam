@@ -8,7 +8,7 @@ const OUT = `${DIR}CITY_SIGNAL_AI_화면설계_시제품.pdf`;
 const img = (f) => `data:image/png;base64,${readFileSync(DIR + f).toString("base64")}`;
 
 const citizen = [
-  ["citizen-01-home.png", "① 첫 화면", "회원가입·앱 설치 없이 신고. 우리 동네 신고 현황과 처리 흐름 안내"],
+  ["citizen-01-home.png", "① 첫 화면", "회원가입·앱 설치 없이 신고. 우리 동네 신고 현황(숫자를 누르면 유형별·처리 단계·숨은 문제 상세)과 처리 흐름 안내"],
   ["citizen-02a-step1-category.png", "② 신고 1단계 · 불편 유형", "전문 용어 대신 '물이 고여요'처럼 쉬운 말과 큰 그림 버튼. 잘 모르면 AI가 알맞게 분류"],
   ["citizen-02b-step2-location.png", "③ 신고 2단계 · 위치 확인", "'여기가 맞나요?' 지도 핀으로 위치 확인, 주소 자동 표시. QR로 열면 위치 자동 입력"],
   ["citizen-03-similar.png", "④ 신고 3단계 · 내용과 비슷한 신고", "작성 중 AI가 근처의 같은 문제 신고를 찾아 '나도 겪었어요'로 합류 유도 → 중복 신고 감소"],

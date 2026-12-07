@@ -25,6 +25,8 @@ import CitizenHome from "./citizen/Home";
 import NewReport from "./citizen/NewReport";
 import Done from "./citizen/Done";
 import Lookup from "./citizen/Lookup";
+import CitizenStats from "./citizen/Stats";
+import CitizenIssue from "./citizen/Issue";
 
 function Landing() {
   return (
@@ -79,6 +81,8 @@ export default function App() {
         <Route path="new" element={<NewReport />} />
         <Route path="done" element={<Done />} />
         <Route path="lookup" element={<Lookup />} />
+        <Route path="stats/:tab?" element={<CitizenStats />} />
+        <Route path="issues/:id" element={<CitizenIssue />} />
       </Route>
       <Route path="*" element={<Navigate to="/" />} />
     </Routes>

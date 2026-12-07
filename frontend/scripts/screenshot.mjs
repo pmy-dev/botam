@@ -34,6 +34,12 @@ const mobile = await browser.newContext({ viewport: { width: 390, height: 844 },
 let p = await mobile.newPage();
 await p.goto(`${BASE}/citizen`);
 await shot(p, "citizen-01-home");
+for (const [k, n] of [["reports", "b"], ["resolved", "c"], ["issues", "d"]]) {
+  await p.goto(`${BASE}/citizen/stats/${k}`); await p.waitForLoadState("networkidle"); await p.waitForTimeout(600);
+  await shot(p, `citizen-01${n}-stats-${k}`, { full: true });
+}
+await p.locator("a[href^=\"/citizen/issues/\"]").last().click(); await p.waitForURL("**/citizen/issues/**");
+await shot(p, "citizen-01e-issue-detail", { full: true });
 
 await p.goto(`${BASE}/citizen/new?lat=${target.lat}&lng=${target.lng}`);
 const next = () => p.getByRole("button", { name: /다음으로/ }).click();

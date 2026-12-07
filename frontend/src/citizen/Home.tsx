@@ -31,7 +31,7 @@ export default function CitizenHome() {
         <div aria-hidden="true" className="absolute -top-6 right-16 h-16 w-16 rounded-full bg-white/20" />
         <div className="relative text-[16px] font-extrabold">사진 한 장, 위치 한 번이면 끝!</div>
         <div className="relative mt-1 text-[13px]">회원가입 없이 1분이면 신고할 수 있어요</div>
-        <Link to="/citizen/new" className="relative mt-5 flex h-16 items-center justify-center gap-2 rounded-[22px] bg-white text-[18px] font-extrabold text-teal-d shadow-lg"><span aria-hidden="true">📷</span> 지금 신고하기</Link>
+        <Link to="/citizen/new" className="relative mt-5 flex h-16 items-center justify-center gap-2 rounded-[22px] bg-white text-[18px] font-extrabold text-teal-d shadow-lg"><span aria-hidden="true" className="relative -top-[4px] text-[30px] leading-none">📷</span> 지금 신고하기</Link>
       </div>
 
       <div className="mt-3 grid grid-cols-2 gap-3">
@@ -46,10 +46,13 @@ export default function CitizenHome() {
       {s && (
         <div className="mt-3 rounded-[22px] bg-white p-4 ring-1 ring-warm-line">
           <h2 className="font-extrabold text-ink"><span aria-hidden="true">🎉</span> 우리 동네 신고 현황 <span className="text-[12px] font-semibold text-mute">최근 60일</span></h2>
-          <div className="mt-3 grid grid-cols-3 text-center">
-            <div><b className="text-[24px] text-ink">{s.total_reports}</b><div className="text-[11.5px] text-mute">접수된 신고</div></div>
-            <div><b className="text-[24px] text-teal">{s.resolved_rate}%</b><div className="text-[11.5px] text-mute">처리 완료</div></div>
-            <div><b className="text-[24px] text-coral">{s.issues_found}</b><div className="text-[11.5px] text-mute">AI가 찾은 숨은 문제</div></div>
+          <div className="mt-3 grid grid-cols-3 gap-2 text-center">
+            {[["reports", s.total_reports, "text-ink", "접수된 신고"], ["resolved", `${s.resolved_rate}%`, "text-teal", "처리 완료"], ["issues", s.issues_found, "text-coral", "AI 숨은 문제"]].map(([k, v, c, l]) => (
+              <Link key={k} to={`/citizen/stats/${k}`} aria-label={`${k === "issues" ? "AI가 찾은 숨은 문제" : l} ${v} 자세히 보기`} className="flex flex-col items-center rounded-2xl bg-warm px-1 pb-2 pt-2.5 ring-1 ring-warm-line transition hover:bg-teal-l active:scale-[0.98]">
+                <b className={`text-[24px] leading-tight ${c}`}>{v}</b>
+                <span className="mt-0.5 flex items-center whitespace-nowrap text-[11.5px] font-semibold text-mute">{l}<ChevronRight size={12} aria-hidden="true" /></span>
+              </Link>
+            ))}
           </div>
         </div>
       )}
