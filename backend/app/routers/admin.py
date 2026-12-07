@@ -427,8 +427,12 @@ _POLICY_SCHEMA = {
         },
         "budget_suggestions": {"type": "array", "items": {"type": "string"}},
         "data_gaps": {"type": "array", "items": {"type": "string"}, "description": "판단을 위해 추가로 필요한 데이터"},
+        "budget_titles": {"type": "array", "items": {"type": "string"},
+                          "description": "budget_suggestions 각 항목의 핵심 제목 (같은 순서, 15자 안팎 명사형, 예: '침수 구간 준설·빗물받이 보수')"},
+        "data_gap_titles": {"type": "array", "items": {"type": "string"},
+                            "description": "data_gaps 각 항목의 핵심 제목 (같은 순서, 15자 안팎 명사형, 예: '공사 일정·민원 시간대 연계')"},
     },
-    "required": ["headline", "key_findings", "budget_suggestions", "data_gaps"],
+    "required": ["headline", "key_findings", "budget_suggestions", "data_gaps", "budget_titles", "data_gap_titles"],
     "additionalProperties": False,
 }
 

@@ -112,9 +112,9 @@ export default function Policy() {
             </div>
 
             <div className="card p-4">
-              <CheckList title="예산·정비 사업 제안" icon={<Coins size={16} className="text-amber-600" />} items={c.budget_suggestions} picked={checks.b} onToggle={(i) => toggle("b", i)} />
+              <CheckList title="예산·정비 사업 제안" icon={<Coins size={16} className="text-amber-600" />} items={c.budget_suggestions} titles={c.budget_titles} picked={checks.b} onToggle={(i) => toggle("b", i)} />
               <div className="my-4 border-t border-surf-3" />
-              <CheckList title="추가로 필요한 데이터" icon={<SearchX size={16} className="text-on-surf-v" />} items={c.data_gaps} picked={checks.g} onToggle={(i) => toggle("g", i)} />
+              <CheckList title="추가로 필요한 데이터" icon={<SearchX size={16} className="text-on-surf-v" />} items={c.data_gaps} titles={c.data_gap_titles} picked={checks.g} onToggle={(i) => toggle("g", i)} />
               <button disabled={n === 0} onClick={() => nav(`/admin/policy/actions?b=${checks.b.join(",")}&g=${checks.g.join(",")}`)}
                 className="btn-primary mt-4 w-full disabled:opacity-40"><Check size={15} /> 확인 · 선택한 {n}건 처리하기</button>
               {n === 0 && <p className="mt-1.5 text-center text-[11.5px] text-on-surf-v">처리할 항목을 체크하세요</p>}
@@ -129,15 +129,18 @@ export default function Policy() {
   );
 }
 
-function CheckList({ title, icon, items, picked, onToggle }: { title: string; icon: React.ReactNode; items: string[]; picked: number[]; onToggle: (i: number) => void }) {
+/** 긴 문장은 짧은 제목으로 보여 주고 전체 문장은 툴팁·처리 화면에서 본다 (제목이 없던 옛 리포트는 첫 쉼표 앞까지) */
+const short = (s: string, t?: string) => t || s.split(/[,，]|s+및s+/)[0].replace(/(이|가|을|를)?s*(필요|필요함|필요합니다).?$/, "").trim();
+
+function CheckList({ title, icon, items, titles, picked, onToggle }: { title: string; icon: React.ReactNode; items: string[]; titles?: string[]; picked: number[]; onToggle: (i: number) => void }) {
   return (
     <div>
       <h2 className="flex items-center gap-1.5 text-[15px] font-bold text-on-surf">{icon} {title}</h2>
       <div className="mt-2 space-y-1.5">
         {items.map((s, i) => (
-          <label key={i} className={`flex cursor-pointer items-start gap-2.5 rounded-xl p-2.5 text-[13px] leading-relaxed transition ${picked.includes(i) ? "bg-sc text-on-sc" : "bg-surf-1 text-on-surf hover:bg-surf-2"}`}>
-            <input type="checkbox" checked={picked.includes(i)} onChange={() => onToggle(i)} className="mt-1 h-4 w-4 shrink-0 accent-navy-800" />
-            <span>{s}</span>
+          <label key={i} title={s} className={`flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-[13.5px] font-semibold leading-snug transition ${picked.includes(i) ? "bg-sc text-on-sc" : "bg-surf-1 text-on-surf hover:bg-surf-2"}`}>
+            <input type="checkbox" checked={picked.includes(i)} onChange={() => onToggle(i)} className="h-4 w-4 shrink-0 accent-navy-800" />
+            <span>{short(s, titles?.[i])}</span>
           </label>
         ))}
       </div>
@@ -220,8 +223,8 @@ export function PolicyActions() {
   const parse = (k: string) => (sp.get(k) || "").split(",").filter(Boolean).map(Number);
   const c = r?.content;
   const groups = [
-    { title: "예산·정비 사업 제안", icon: <Coins size={16} className="text-amber-600" />, items: parse("b").map((i) => c?.budget_suggestions?.[i]).filter(Boolean) as string[] },
-    { title: "추가로 필요한 데이터", icon: <SearchX size={16} className="text-on-surf-v" />, items: parse("g").map((i) => c?.data_gaps?.[i]).filter(Boolean) as string[] },
+    { title: "예산·정비 사업 제안", icon: <Coins size={16} className="text-amber-600" />, items: parse("b").map((i) => c?.budget_suggestions?.[i]).filter(Boolean) as string[], titles: parse("b").map((i) => short(c?.budget_suggestions?.[i] ?? "", c?.budget_titles?.[i])) },
+    { title: "추가로 필요한 데이터", icon: <SearchX size={16} className="text-on-surf-v" />, items: parse("g").map((i) => c?.data_gaps?.[i]).filter(Boolean) as string[], titles: parse("g").map((i) => short(c?.data_gaps?.[i] ?? "", c?.data_gap_titles?.[i])) },
   ];
   return (
     <div className="space-y-4 p-6">
@@ -236,7 +239,8 @@ export function PolicyActions() {
           <div className="mt-3 space-y-2.5">
             {g.items.map((s, i) => (
               <div key={i} className="rounded-xl bg-surf-1 p-4">
-                <p className="text-[14px] leading-relaxed text-on-surf">{s}</p>
+                <b className="text-[15px] text-on-surf">{g.titles[i]}</b>
+                <p className="mt-0.5 text-[13px] leading-relaxed text-on-surf-v">{s}</p>
                 <div className="mt-2.5 flex flex-wrap gap-2">
                   {routesFor(s).map((rt) => <Link key={rt.to} to={rt.to} className="btn-primary py-1.5 text-[12.5px]">{rt.label} <ChevronRight size={13} /></Link>)}
                 </div>
