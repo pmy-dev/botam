@@ -57,6 +57,14 @@ def structure_report(title: str, description: str, citizen_category: str) -> Llm
     return call_json(_STRUCTURE_SYSTEM, user, _STRUCTURE_SCHEMA, effort="low", max_tokens=2000)
 
 
+_BRIEF_RULES = (
+    "근거·요약 문장 형식:\n"
+    "- 개조식. 한 줄에 한 항목, 줄바꿈으로 구분, 줄 앞에 기호(-, •, 숫자)를 붙이지 않음\n"
+    "- 한 줄 40자 안팎. 어미는 '~임', '~함', '~했음', '~가능성', '~필요', '~확인'처럼 짧게 끝냄 ('~습니다' 금지)\n"
+    "- 주어진 측정값(거리 m, 시간, 건수 등)을 그대로 넣어 근거를 수치로 보여 줌. 없는 수치는 만들지 않음"
+)
+
+
 # ---------------------------------------------------------------- 2. 연관 판단
 
 _RELATION_SCHEMA = {
@@ -65,7 +73,7 @@ _RELATION_SCHEMA = {
         "related": {"type": "string", "enum": ["related", "unrelated", "uncertain"]},
         "confidence": {"type": "number", "description": "0~1"},
         "shared_cause": {"type": "string", "description": "공통 원인 후보. unrelated 면 빈 문자열"},
-        "reason": {"type": "string", "description": "담당자가 검토할 판단 근거 1~2문장"},
+        "reason": {"type": "string", "description": "담당자가 검토할 판단 근거. 개조식 2~3줄 (줄바꿈 구분)"},
     },
     "required": ["related", "confidence", "shared_cause", "reason"],
     "additionalProperties": False,
@@ -75,7 +83,8 @@ _RELATION_SYSTEM = (
     "당신은 도시 시설 관리 전문가입니다. 두 시민 신고가 하나의 공통 원인(같은 시설 결함, 같은 공사 영향 등)에서 "
     "비롯되었을 가능성을 판단합니다. 신고 유형이 달라도 물리적으로 인과 관계가 설명되면 related 입니다. "
     "가깝고 시기가 겹쳐도 원인이 다르면(예: 고장 신고와 신규 설치 요청, 하수 악취와 식당 음식 냄새) unrelated 입니다. "
-    "근거가 부족하면 uncertain 으로 답하세요. 이 판단은 확정이 아니라 담당자 검토용 후보입니다. 한국어로 답합니다."
+    "근거가 부족하면 uncertain 으로 답하세요. 이 판단은 확정이 아니라 담당자 검토용 후보입니다. 한국어로 답합니다.\n"
+    + _BRIEF_RULES
 )
 
 
@@ -148,3 +157,22 @@ _REPLY_SYSTEM = (
 def draft_reply(info: dict) -> LlmResult:
     info = {k: (mask_pii(v) if isinstance(v, str) else v) for k, v in info.items()}
     return call_json(_REPLY_SYSTEM, json.dumps(info, ensure_ascii=False), _REPLY_SCHEMA, "low", 800)
+
+
+# ---------------------------------------------------------------- 5. 기존 판단 근거 개조식 변환 (판단 결과는 그대로)
+
+_REWRITE_SCHEMA = {
+    "type": "object",
+    "properties": {"items": {"type": "array", "items": {
+        "type": "object", "properties": {"id": {"type": "string"}, "reason": {"type": "string"}},
+        "required": ["id", "reason"], "additionalProperties": False}}},
+    "required": ["items"],
+    "additionalProperties": False,
+}
+
+
+def rewrite_reasons(items: list[dict]) -> LlmResult:
+    """items: [{id, reason, 측정값}] → 같은 내용을 개조식으로. 판단(연관 여부)은 바꾸지 않는다."""
+    system = ("두 시민 신고의 연관성 판단 근거 문장을 담당자가 빨리 읽도록 개조식으로 다시 씁니다. "
+              "원문의 판단과 내용을 바꾸거나 새 사실을 더하지 마세요. 원문에 있는 수치와 측정값만 씁니다. 2~3줄.\n" + _BRIEF_RULES)
+    return call_json(system, json.dumps(items, ensure_ascii=False), _REWRITE_SCHEMA, effort="low", max_tokens=6000)

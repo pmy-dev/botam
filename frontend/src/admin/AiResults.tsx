@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { BrainCircuit, Scale } from "lucide-react";
 import { api, type Json } from "../lib/api";
 import { CATEGORY, hoursText } from "../lib/format";
-import { PageHeader, Section, Stat } from "../components/ui";
+import { Bullets, PageHeader, Section, Stat } from "../components/ui";
 
 const VERDICT: Record<string, { name: string; short: string; cls: string }> = {
   related: { name: "연관 있음", short: "연관", cls: "bg-indigo-50 text-indigo-700" },
@@ -88,8 +88,8 @@ export default function AiResults() {
                 </div>
               </div>
               <div className="text-slate-600">
-                {p.reason}
-                {p.cluster_id && <Link to={`/admin/clusters/${p.cluster_id}`} onClick={(e) => e.stopPropagation()} className="ml-1 font-semibold text-navy-700 hover:underline">→ 그룹 #{p.cluster_id}</Link>}
+                <Bullets text={p.reason} className="leading-snug" />
+                {p.cluster_id && <Link to={`/admin/clusters/${p.cluster_id}`} onClick={(e) => e.stopPropagation()} className="mt-0.5 inline-block pl-3.5 font-semibold text-navy-700 hover:underline">→ 그룹 #{p.cluster_id}</Link>}
               </div>
             </div>
           ))}

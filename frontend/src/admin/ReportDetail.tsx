@@ -5,7 +5,7 @@ import { AlertTriangle, BrainCircuit, Camera, ChevronRight, HeartHandshake, Imag
 import { api, type Json } from "../lib/api";
 import { CATEGORY, fmtDate, hoursText, riskLevel, STATUS } from "../lib/format";
 import BaseMap from "../components/BaseMap";
-import { PageHeader, Section, Timeline } from "../components/ui";
+import { Bullets, PageHeader, Section, Timeline } from "../components/ui";
 
 const VERDICT: Record<string, { name: string; cls: string }> = {
   related: { name: "연관 있음", cls: "bg-indigo-50 text-indigo-700" },
@@ -140,7 +140,7 @@ export default function ReportDetail() {
                     <b className="truncate text-slate-800">{p.other_title}</b>
                   </div>
                   <div className="mt-1 text-slate-500">의미 {p.semantic_sim} · {p.distance_m}m · {hoursText(p.hours_apart)} · 규칙 점수 {p.rule_score.toFixed(2)}</div>
-                  {p.reason && <div className="mt-0.5 text-slate-600">{p.reason}</div>}
+                  {p.reason && <Bullets text={p.reason} className="mt-1 leading-snug text-slate-700" />}
                 </Link>
               ))}
             </div>

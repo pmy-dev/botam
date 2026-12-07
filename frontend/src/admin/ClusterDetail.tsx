@@ -290,7 +290,7 @@ export default function ClusterDetail() {
                                   <b className="text-on-surf">↔ {idx[e.with]}번</b><span>{e.distance_m}m</span><span>{hoursText(e.hours_apart)}</span>
                                   <b className="text-navy-800">AI 연관 {Math.round((e.confidence ?? 0) * 100)}%</b>
                                 </div>
-                                {e.reason && <div className="mt-0.5 leading-relaxed text-on-surf">{e.reason}</div>}
+                                {e.reason && <Bullets text={e.reason} className="mt-1 leading-snug text-on-surf" />}
                               </div>
                             ))}
                           </div>
