@@ -105,8 +105,8 @@ export function SimRunDetail() {
                   </div>
                 )}
                 <div className="mt-2 flex gap-2">
-                  <button onClick={() => focus(z.lat, z.lng)} className="btn-ghost py-1 text-[12px]"><Crosshair size={12} /> 지도</button>
-                  {z.exists ? <Link to={`/admin/clusters/${z.cluster_id}`} className="btn-ghost py-1 text-[12px]">이상징후 <ChevronRight size={12} /></Link>
+                  <button onClick={() => focus(z.lat, z.lng)} className="inline-flex h-8 w-28 items-center justify-center gap-1 rounded-full border border-outline-v bg-white text-[12.5px] font-semibold leading-none text-navy-800 hover:bg-surf-1"><Crosshair size={13} />지도</button>
+                  {z.exists ? <Link to={`/admin/clusters/${z.cluster_id}`} className="inline-flex h-8 w-28 items-center justify-center gap-1 rounded-full border border-outline-v bg-white text-[12.5px] font-semibold leading-none text-navy-800 hover:bg-surf-1">이상징후<ChevronRight size={13} /></Link>
                     : <span className="self-center text-[11.5px] text-on-surf-v">이후 재구성으로 다른 그룹에 합쳐짐</span>}
                 </div>
               </div>
