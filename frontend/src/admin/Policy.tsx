@@ -76,7 +76,7 @@ export default function Policy() {
           <div className="space-y-4">
             <div className="card bg-gradient-to-br from-navy-800 to-navy-900 p-6 text-white ring-0">
               <div className="flex items-center gap-2 text-xs font-semibold text-signal-300"><FileBarChart2 size={14} /> {r.stats["기간"]} · 부산 에코델타시티</div>
-              <p className="mt-2 text-[18px] font-bold leading-snug">{c.headline}</p>
+              <p className="mt-2 text-[24px] font-extrabold leading-snug tracking-tight">{c.headline}</p>
               <div className="mt-4 grid grid-cols-4 gap-3 text-center">
                 {[["전체 신고", `${r.stats["전체 신고"]}건`], ["클러스터로 묶인 신고", `${r.stats["클러스터로 묶인 신고"]}건`],
                   ["잠재 문제 클러스터", `${r.stats["잠재 문제 클러스터"].length}개`], ["처리 완료율", `${r.stats["처리 완료율(%)"]}%`]].map(([k, v]) => (
@@ -276,7 +276,7 @@ export function PolicyPrint() {
       <article className="policy-doc mx-auto max-w-[820px] bg-white px-14 py-12 text-[13px] leading-relaxed text-on-surf shadow-sm print:max-w-none print:px-0 print:py-0 print:shadow-none">
         <header className="border-b border-outline-v pb-4">
           <div className="text-[11px] font-bold tracking-wide text-navy-800">CITY SIGNAL AI · 부산 에코델타시티 · 정책 수요 리포트</div>
-          <h1 className="mt-1 text-[24px] font-extrabold leading-tight">{c.headline}</h1>
+          <h1 className="mt-1 text-[24px] font-extrabold leading-tight">{c.headline_full ?? c.headline}</h1>
           <div className="mt-2 flex flex-wrap gap-x-4 text-[11.5px] text-on-surf-v">
             <span>분석 기간 {st["기간"]}</span><span>작성 {fmtDate(r.created_at)}</span><span>작성 모델 {r.llm_model}</span><span>시연용 가상 데이터</span>
           </div>
@@ -306,10 +306,10 @@ export function PolicyPrint() {
               <b className="text-[14.5px]">{i + 1}. {f.title}</b>
               <span className="ml-auto text-[11.5px] text-on-surf-v">담당 {f.department}</span>
             </div>
-            <dl className="mt-2 grid grid-cols-[72px_1fr] gap-x-3 gap-y-1.5">
-              <dt className="font-bold text-on-surf-v">근거</dt><dd>{f.evidence}</dd>
-              <dt className="font-bold text-on-surf-v">정책 수요</dt><dd>{f.policy_need}</dd>
-              <dt className="font-bold text-on-surf-v">제안 조치</dt><dd>{f.suggested_action}</dd>
+            <dl className="mt-2 divide-y divide-outline-v border-t border-outline-v">
+              {[["근거", f.evidence], ["정책 수요", f.policy_need], ["제안 조치", f.suggested_action]].map(([k, v]) => (
+                <div key={k} className="grid grid-cols-[72px_1fr] gap-x-3 py-2"><dt className="font-bold text-on-surf-v">{k}</dt><dd>{v}</dd></div>
+              ))}
             </dl>
           </section>
         ))}

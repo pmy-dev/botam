@@ -408,7 +408,7 @@ def precheck(rain_mm: float | None = None, db: Session = Depends(get_db)):
 _POLICY_SCHEMA = {
     "type": "object",
     "properties": {
-        "headline": {"type": "string", "description": "기간 전체를 요약하는 한 문장"},
+        "headline": {"type": "string", "description": "기간 전체 핵심을 30자 안팎 한 줄로 (수치 1~2개 포함, 예: '보행·배수·공사 연동 민원 집중, 처리율 38.7%')"},
         "key_findings": {
             "type": "array",
             "items": {
