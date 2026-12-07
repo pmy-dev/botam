@@ -9,7 +9,7 @@ import {
 import { api, type Json } from "../lib/api";
 import { CATEGORY, CLUSTER_STATUS, fmtDate, hoursText, riskLevel, STATUS } from "../lib/format";
 import BaseMap from "../components/BaseMap";
-import { Section, TASK_STATUS, Timeline } from "../components/ui";
+import { Bullets, Section, TASK_STATUS, Timeline } from "../components/ui";
 
 const numIcon = (n: number, color: string) =>
   L.divIcon({
@@ -195,7 +195,7 @@ export default function ClusterDetail() {
                   <div className="mt-0.5 shrink-0">{ic}</div>
                   <div className="min-w-0">
                     <div className="text-[12px] font-bold text-on-surf-v">{k}</div>
-                    <p className={`mt-0.5 text-[14px] leading-relaxed text-on-surf ${more ? "" : "line-clamp-2"}`}>{v}</p>
+                    <Bullets text={v} max={more ? undefined : 2} className="mt-1 text-[14px] leading-snug text-on-surf" />
                   </div>
                 </div>
               ))}

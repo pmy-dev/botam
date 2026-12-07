@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Building2, ChevronDown, ChevronRight, ClipboardCheck, Lightbulb, ListChecks, Users } from "lucide-react";
 import { api, type Json } from "../lib/api";
 import { CLUSTER_STATUS, riskLevel } from "../lib/format";
-import { PageHeader, TASK_STATUS } from "../components/ui";
+import { Bullets, PageHeader, TASK_STATUS } from "../components/ui";
 
 /** 대응권고: 한 줄 목록(위험도·제목·담당 부서·업무 상태), 누르면 AI 권고·점검 항목 펼침. 부서를 누르면 그 부서 업무로 이동 */
 export default function Response() {
@@ -83,7 +83,7 @@ export default function Response() {
                 <div className="grid grid-cols-[1.2fr_1fr] gap-6 bg-surf-1 px-5 pb-5 pl-[84px] pt-1">
                   <div>
                     <div className="mb-1.5 flex items-center gap-1 text-[12px] font-bold text-on-surf-v"><Lightbulb size={13} /> AI 권고 조치</div>
-                    <p className="text-[13.5px] leading-relaxed text-on-surf">{c.recommendation}</p>
+                    <Bullets text={c.recommendation} className="text-[13.5px] leading-snug text-on-surf" />
                     <div className="mt-3 flex gap-2">
                       {c.task
                         ? <Link to={`/admin/tasks/${c.task.id}`} className="btn-primary">업무 보기 · {c.task.assignee ?? "담당자 미지정"} <ChevronRight size={15} /></Link>

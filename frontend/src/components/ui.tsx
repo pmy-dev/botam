@@ -114,3 +114,19 @@ export function Timeline({ events, showCluster = false }: { events: any[]; showC
     </ol>
   );
 }
+
+const NUM = /(\d[\d,.]*(?:\s?(?:mm|m|km|건|시간|일|%|곳|개|회|점|분|명))?)/g;
+/** AI 개조식 문장: 줄마다 항목으로, 수치는 굵게 */
+export function Bullets({ text, max, className = "" }: { text?: string | null; max?: number; className?: string }) {
+  const items = (text ?? "").split(/\n+/).map((s) => s.replace(/^\s*(?:[-•·*]|\d+[.)])\s*/, "").trim()).filter(Boolean);
+  const shown = max ? items.slice(0, max) : items;
+  const emph = (s: string) => s.split(NUM).map((part, i) => (i % 2 ? <b key={i} className="font-extrabold">{part}</b> : part));
+  return (
+    <ul className={`space-y-1 ${className}`}>
+      {shown.map((t, i) => (
+        <li key={i} className="flex gap-2"><span aria-hidden className="mt-[0.6em] h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-40" /><span className="min-w-0">{emph(t)}</span></li>
+      ))}
+      {max && items.length > max && <li className="pl-3.5 text-[12px] opacity-60">외 {items.length - max}개 항목</li>}
+    </ul>
+  );
+}

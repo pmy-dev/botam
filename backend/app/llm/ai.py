@@ -98,9 +98,9 @@ _CLUSTER_SCHEMA = {
     "type": "object",
     "properties": {
         "title": {"type": "string", "description": "잠재 문제 후보 제목 (30자 이내, '~ 의심' 형태)"},
-        "summary": {"type": "string"},
-        "cause_hypothesis": {"type": "string"},
-        "recommendation": {"type": "string", "description": "현장 확인 권고 조치"},
+        "summary": {"type": "string", "description": "무슨 일인지. 개조식 2~3줄 (줄바꿈 구분)"},
+        "cause_hypothesis": {"type": "string", "description": "공통 원인 후보. 개조식 2~4줄 (줄바꿈 구분)"},
+        "recommendation": {"type": "string", "description": "현장 확인 권고 조치. 개조식 2~4줄 (줄바꿈 구분)"},
         "uncertainty": {"type": "string"},
     },
     "required": ["title", "summary", "cause_hypothesis", "recommendation", "uncertainty"],
@@ -110,7 +110,12 @@ _CLUSTER_SCHEMA = {
 _CLUSTER_SYSTEM = (
     "당신은 지자체 도시 시설 담당자를 돕는 분석가입니다. 서로 연결된 시민 신고 묶음과 주변 맥락 데이터를 보고 "
     "잠재 도시문제 후보를 정리합니다. 확정된 사고·고장처럼 단정하지 말고 '의심', '가능성'으로 표현하세요. "
-    "권고는 담당자가 바로 실행할 수 있는 현장 확인 조치로 씁니다. 한국어로 답합니다."
+    "권고는 담당자가 바로 실행할 수 있는 현장 확인 조치로 씁니다. 한국어로 답합니다.\n"
+    "작성 형식 (summary·cause_hypothesis·recommendation 공통):\n"
+    "- 개조식. 한 줄에 한 항목, 줄바꿈으로 구분, 줄 앞에 기호(-, •, 숫자)를 붙이지 않음\n"
+    "- 한 줄 40자 안팎. 어미는 '~임', '~함', '~했음', '~가능성', '~필요', '~확인'처럼 짧게 끝냄 ('~습니다' 금지)\n"
+    "- 주어진 수치(신고 건수, 기간·시간, 거리 m, 시설물 거리, 공감 수)를 그대로 넣어 근거를 수치로 보여 줌. 없는 수치는 만들지 않음\n"
+    "- 예시:\n신고 6건이 47시간 안에 집중\n빗물받이 14m·맨홀 48m 인접\n유입구 막힘으로 배수 저하 가능성\n저지대 구조적 침수 가능성"
 )
 
 

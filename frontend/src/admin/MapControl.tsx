@@ -8,7 +8,7 @@ import { api, type Json } from "../lib/api";
 import { CATEGORY, CLUSTER_STATUS, EDC_CENTER, fmtDate, hoursText, riskLevel, STATUS } from "../lib/format";
 import BaseMap from "../components/BaseMap";
 import AlertBell from "../components/AlertBell";
-import { eventText } from "../components/ui";
+import { Bullets, eventText } from "../components/ui";
 import { UserChip } from "./AdminLayout";
 
 const FAC: Record<string, { name: string; color: string }> = {
@@ -190,9 +190,16 @@ function ClusterPanel({ d, onOpen }: { d: Json; onOpen: () => void }) {
       <div className="mt-3 flex h-2.5 overflow-hidden rounded-full bg-surf-3">
         {factors.map((f: Json) => <i key={f.key} style={{ width: `${f.points}%`, background: FACTOR_COLOR[f.key] ?? "#94a3b8" }} title={f.label} />)}
       </div>
-      <div className="mt-1.5 text-[11px] leading-relaxed text-on-surf-v">{factors.map((f: Json) => `${f.label} +${f.points}`).join(" · ")}</div>
+      <div className="mt-2 flex flex-wrap gap-1">
+        {factors.map((f: Json) => (
+          <span key={f.key} title={f.label} className="flex max-w-full items-center gap-1 rounded-md bg-surf-2 px-1.5 py-0.5 text-[11px] text-on-surf-v">
+            <i className="h-2 w-2 shrink-0 rounded-full" style={{ background: FACTOR_COLOR[f.key] ?? "#94a3b8" }} />
+            <span className="truncate">{f.label.replace(/\s*\(예:.*\)/, "")}</span><b className="text-on-surf">+{f.points}</b>
+          </span>
+        ))}
+      </div>
       <div className="mt-4 flex items-center gap-1 text-[12px] font-bold text-on-surf-v"><Lightbulb size={13} /> AI 원인 추정</div>
-      <p className="mt-1 line-clamp-4 text-[13px] leading-relaxed text-on-surf">{d.cause_hypothesis}</p>
+      <Bullets text={d.cause_hypothesis} max={4} className="mt-1.5 text-[13px] leading-snug text-on-surf" />
       <div className="mt-3 flex items-center gap-1 text-[12px] font-bold text-on-surf-v"><Link2 size={13} /> 연결 근거</div>
       {edges.slice(0, 2).map((e, i) => (
         <div key={i} className="mt-2 rounded-xl border border-outline-v p-2.5 text-[12px]">

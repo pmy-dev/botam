@@ -360,7 +360,12 @@ def rebuild_clusters(db: Session, now: datetime | None = None, summarize: bool =
             payload = [{"category": CATEGORIES.get(m.analysis.category if m.analysis else m.category),
                         "title": m.title, "description": m.description,
                         "occurred_at": m.occurred_at.isoformat(timespec="minutes")} for m in members]
-            context = {"주변 시설물": [f"{f['kind_name']} {f['distance_m']}m" for f in facilities] or "정보 없음",
+            times = sorted(m.occurred_at for m in members)
+            span_h = round((times[-1] - times[0]).total_seconds() / 3600) if times else 0
+            context = {"신고 건수": len(members), "첫 신고~마지막 신고(시간)": span_h,
+                       "신고 간 최대 거리(m)": round(max((e.distance_m for e in comp_edges), default=0)),
+                       "'나도 겪었어요' 공감 합계": sum(m.empathy_count or 0 for m in members),
+                       "주변 시설물": [f"{f['kind_name']} {f['distance_m']}m" for f in facilities] or "정보 없음",
                        "연결 근거로 제시된 공통 원인 후보": sorted({e.shared_cause for e in comp_edges if e.shared_cause})[:5]}
             try:
                 return cluster, ai.summarize_cluster(payload, context), None
