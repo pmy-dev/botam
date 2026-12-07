@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { Bar, BarChart, Cell, ResponsiveContainer, XAxis, YAxis } from "recharts";
-import { ArrowLeft, Building2, Check, ChevronRight, Coins, FileBarChart2, RefreshCw, SearchX, Sparkles, Target } from "lucide-react";
+import { ArrowLeft, Building2, Check, ChevronRight, Coins, FileBarChart2, Printer, RefreshCw, SearchX, Sparkles, Target } from "lucide-react";
 import { api, type Json } from "../lib/api";
 import { CATEGORY, fmtDate, riskLevel } from "../lib/format";
 
@@ -63,7 +63,10 @@ export default function Policy() {
           <h1 className="text-xl font-extrabold tracking-tight text-on-surf">정책 수요 리포트</h1>
           <p className="mt-0.5 text-sm text-on-surf-v">반복·구조적 도시문제를 정책·예산·정비 사업 수요로 정리합니다. 항목을 누르면 상세 내용으로 이동합니다.</p>
         </div>
-        <button onClick={regenerate} disabled={busy} className="btn-ghost"><RefreshCw size={15} className={busy ? "animate-spin" : ""} /> {r ? "다시 생성" : "리포트 생성"}</button>
+        <div className="flex gap-2">
+          {r && <Link to="/admin/policy/print" className="btn-primary"><Printer size={15} /> 보고서 인쇄 · PDF</Link>}
+          <button onClick={regenerate} disabled={busy} className="btn-ghost"><RefreshCw size={15} className={busy ? "animate-spin" : ""} /> {r ? "다시 생성" : "리포트 생성"}</button>
+        </div>
       </div>
       {err && <div className="text-sm text-red-600">{err}</div>}
       {!r && <div className="card p-8 text-center text-on-surf-v">아직 생성된 리포트가 없습니다.</div>}
@@ -243,6 +246,91 @@ export function PolicyActions() {
         </div>
       ))}
       {groups.every((g) => g.items.length === 0) && <div className="card p-6 text-on-surf-v">선택한 항목이 없습니다.</div>}
+    </div>
+  );
+}
+
+const STATUS_NAME: Record<string, string> = { candidate: "검토 필요", confirmed: "연관 인정", resolved: "조치 완료", false_positive: "오탐" };
+
+/** 보고용 인쇄 화면: 리포트 전체를 문서 형태로 펼친다 (브라우저 인쇄 → PDF 저장) */
+export function PolicyPrint() {
+  const [r] = useReport();
+  if (r === undefined) return <div className="p-8 text-on-surf-v">불러오는 중…</div>;
+  if (!r) return <div className="p-8 text-on-surf-v">생성된 리포트가 없습니다.</div>;
+  const c = r.content, st = r.stats;
+  const base = st["부산시 전체 민원 기준선(공공데이터)"];
+  const H = ({ n, children }: { n: number; children: React.ReactNode }) => (
+    <h2 className="mt-7 break-after-avoid border-b-2 border-navy-800 pb-1 text-[16px] font-extrabold text-navy-900">{n}. {children}</h2>
+  );
+  return (
+    <div className="p-6 print:p-0">
+      <div className="mx-auto mb-4 flex max-w-[820px] items-center gap-2 print:hidden">
+        <Link to="/admin/policy" className="inline-flex items-center gap-1 text-sm font-semibold text-on-surf-v hover:text-navy-800"><ArrowLeft size={15} /> 정책 수요 리포트</Link>
+        <span className="ml-auto text-[12px] text-on-surf-v">인쇄 창에서 'PDF로 저장'을 고르면 파일로 받을 수 있습니다.</span>
+        <button onClick={() => window.print()} className="btn-primary"><Printer size={15} /> 인쇄 · PDF 저장</button>
+      </div>
+      <article className="policy-doc mx-auto max-w-[820px] bg-white px-14 py-12 text-[13px] leading-relaxed text-on-surf shadow-sm print:max-w-none print:px-0 print:py-0 print:shadow-none">
+        <header className="border-b border-outline-v pb-4">
+          <div className="text-[11px] font-bold tracking-wide text-navy-800">CITY SIGNAL AI · 부산 에코델타시티 · 정책 수요 리포트</div>
+          <h1 className="mt-1 text-[24px] font-extrabold leading-tight">{c.headline}</h1>
+          <div className="mt-2 flex flex-wrap gap-x-4 text-[11.5px] text-on-surf-v">
+            <span>분석 기간 {st["기간"]}</span><span>작성 {fmtDate(r.created_at)}</span><span>작성 모델 {r.llm_model}</span><span>시연용 가상 데이터</span>
+          </div>
+        </header>
+
+        <H n={1}>요약 통계</H>
+        <table className="mt-2 w-full border-collapse text-[12.5px]">
+          <tbody>
+            {[["전체 신고", `${st["전체 신고"]}건`], ["이상징후로 묶인 신고", `${st["클러스터로 묶인 신고"]}건`],
+              ["잠재 문제 이상징후", `${st["잠재 문제 클러스터"].length}개`], ["처리 완료율", `${st["처리 완료율(%)"]}%`],
+              ["'나도 겪었어요' 공감", `${st["공감('나도 겪었어요') 합계"]}건`]].map(([k, v]) => (
+              <tr key={k} className="border-b border-surf-3"><th className="w-48 bg-surf-1 px-3 py-1.5 text-left font-semibold">{k}</th><td className="px-3 py-1.5">{v}</td></tr>
+            ))}
+            {base && <tr className="border-b border-surf-3"><th className="bg-surf-1 px-3 py-1.5 text-left font-semibold">부산시 민원 기준선</th>
+              <td className="px-3 py-1.5">{base["기준월"]} 통합민원 {base["통합민원"].toLocaleString()}건 · 국민신문고 평균 처리 {base["국민신문고 평균 처리일수"]}일 · 7일 초과 {base["7일 초과 처리 비중(%)"]}% (공공데이터)</td></tr>}
+          </tbody>
+        </table>
+        <div className="mt-2 flex flex-wrap gap-x-3 gap-y-0.5 text-[12px] text-on-surf-v">
+          유형별: {Object.entries(st["유형별 신고"]).map(([k, v]) => <span key={k}>{k} {String(v)}</span>)}
+        </div>
+
+        <H n={2}>핵심 발견</H>
+        {c.key_findings.map((f: Json, i: number) => (
+          <section key={i} className="mt-3 break-inside-avoid rounded-lg border border-outline-v p-4">
+            <div className="flex items-center gap-2">
+              <span className={`grid h-6 w-6 place-items-center rounded text-[12px] font-extrabold text-white ${PRI[f.priority]}`}>{f.priority}</span>
+              <b className="text-[14.5px]">{i + 1}. {f.title}</b>
+              <span className="ml-auto text-[11.5px] text-on-surf-v">담당 {f.department}</span>
+            </div>
+            <dl className="mt-2 grid grid-cols-[72px_1fr] gap-x-3 gap-y-1.5">
+              <dt className="font-bold text-on-surf-v">근거</dt><dd>{f.evidence}</dd>
+              <dt className="font-bold text-on-surf-v">정책 수요</dt><dd>{f.policy_need}</dd>
+              <dt className="font-bold text-on-surf-v">제안 조치</dt><dd>{f.suggested_action}</dd>
+            </dl>
+          </section>
+        ))}
+
+        <H n={3}>예산·정비 사업 제안</H>
+        <ol className="mt-2 list-decimal space-y-1 pl-5">{c.budget_suggestions.map((s: string, i: number) => <li key={i}>{s}</li>)}</ol>
+
+        <H n={4}>추가로 필요한 데이터</H>
+        <ol className="mt-2 list-decimal space-y-1 pl-5">{c.data_gaps.map((s: string, i: number) => <li key={i}>{s}</li>)}</ol>
+
+        <H n={5}>참고 · 잠재 문제 이상징후</H>
+        <table className="mt-2 w-full border-collapse text-[12px]">
+          <thead><tr className="bg-surf-1 text-left"><th className="px-2 py-1.5">제목</th><th className="px-2 py-1.5 text-right">신고</th><th className="px-2 py-1.5 text-right">위험도</th><th className="px-2 py-1.5">상태</th></tr></thead>
+          <tbody>
+            {st["잠재 문제 클러스터"].map((x: Json, i: number) => (
+              <tr key={i} className="break-inside-avoid border-b border-surf-3"><td className="px-2 py-1.5">{x["제목"]}</td><td className="px-2 py-1.5 text-right">{x["신고수"]}건</td>
+                <td className="px-2 py-1.5 text-right">{Math.round(x["위험도"])}</td><td className="px-2 py-1.5">{STATUS_NAME[x["상태"]] ?? x["상태"]}</td></tr>
+            ))}
+          </tbody>
+        </table>
+
+        <footer className="mt-8 border-t border-outline-v pt-3 text-[11px] text-on-surf-v">
+          이 리포트는 CITY SIGNAL AI가 집계 통계만 근거로 작성한 초안입니다. 개인정보는 포함하지 않으며, 정책·예산 결정 전에 담당 부서 검토가 필요합니다.
+        </footer>
+      </article>
     </div>
   );
 }

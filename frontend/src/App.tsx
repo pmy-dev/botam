@@ -17,7 +17,9 @@ import ClusterList from "./admin/ClusterList";
 import ClusterDetail from "./admin/ClusterDetail";
 import Simulation from "./admin/Simulation";
 import Automation from "./admin/Automation";
-import Policy, { PolicyActions, PolicyFinding } from "./admin/Policy";
+import Policy, { PolicyActions, PolicyFinding, PolicyPrint } from "./admin/Policy";
+import Performance, { PerformanceDetail } from "./admin/Performance";
+import SimRuns, { SimRunDetail } from "./admin/SimRuns";
 import CitizenLayout from "./citizen/CitizenLayout";
 import CitizenHome from "./citizen/Home";
 import NewReport from "./citizen/NewReport";
@@ -66,6 +68,11 @@ export default function App() {
         <Route path="policy" element={<Policy />} />
         <Route path="policy/finding/:idx" element={<PolicyFinding />} />
         <Route path="policy/actions" element={<PolicyActions />} />
+        <Route path="policy/print" element={<PolicyPrint />} />
+        <Route path="kpi" element={<Performance />} />
+        <Route path="kpi/:key" element={<PerformanceDetail />} />
+        <Route path="simulation/runs" element={<SimRuns />} />
+        <Route path="simulation/runs/:id" element={<SimRunDetail />} />
       </Route>
       <Route path="/citizen" element={<CitizenLayout />}>
         <Route index element={<CitizenHome />} />

@@ -67,15 +67,15 @@ const code = (await p.locator(".font-mono").nth(0).textContent()).trim();
 const token = (await p.locator(".font-mono").nth(1).textContent()).trim();
 
 // AI 분석·연관 연결 대기 (새 신고가 기존 잠재 이슈에 합류하는지)
-for (let i = 0; i < 30; i++) {
+for (let i = 0; i < 15; i++) {  // 조회 API 요청 제한(10분 20회) 안에서 대기
   const d = await api(`/clusters/${target.id}`).catch(() => null);
   const st = await api(`/reports/lookup?receipt_code=${code}&token=${token}`);
-  if (st.status === "in_progress" || (st.status !== "analyzing" && i > 20)) break;
+  if (st.status === "in_progress" || (st.status !== "analyzing" && i > 8)) break;
   await sleep(2000);
 }
 await p.goto(`${BASE}/citizen/lookup?code=${code}&token=${token}`);
 await p.getByRole("button", { name: "조회하기" }).click();
-await p.getByText("현재 단계").waitFor();
+await p.getByText(/^현재 단계 ·/).waitFor();
 await shot(p, "citizen-05-lookup", { full: true });
 await mobile.close();
 
@@ -93,6 +93,7 @@ const aapi = (path) => fetch(`http://localhost:8000/api${path}`, { headers: { co
 const myReport = (await aapi(`/reports?q=${encodeURIComponent("산책로에 물이 안 빠져요")}`))[0];
 const tasks = await aapi("/tasks");
 const task = tasks.find((t) => t.status === "in_progress") ?? tasks[0];
+const simRun = (await aapi("/simulation/runs")).find((r) => r.hit_zones > 0 && r.hit_rate < 100) ?? (await aapi("/simulation/runs"))[0];
 
 const pages = [
   ["admin-01-overview", "/admin", true],                                   // 통합현황
@@ -112,6 +113,9 @@ const pages = [
   ["admin-15-busan", "/admin/busan", true],                                // 부산 민원 동향 (실데이터)
   ["admin-16-security", "/admin/security", true],                          // 연계·보안
   ["admin-17-automation", "/admin/automation", true],                      // AI 자율 운용 (시뮬레이션 초안 승인 대기)
+  ["admin-18-kpi", "/admin/kpi", true],                                    // 성과지표 7종 실측
+  ["admin-18b-kpi-hit", "/admin/kpi/hit", true],                           // 선제 점검 적중률 상세
+  ["admin-18c-simulation-run", `/admin/simulation/runs/${simRun?.id}`, true], // 시뮬레이션 기록 ↔ 사후 신고 대조
 ];
 for (const [name, path, full] of pages) {
   await p.goto(`${BASE}${path}`);
@@ -156,6 +160,9 @@ for (const [name, path, full] of pages) {
     await p.getByText("선택 항목 처리").waitFor();
     await p.evaluate(() => window.scrollTo(0, 0));
     await shot(p, "admin-14c-policy-actions", { full: true });
+    await p.goto(`${BASE}/admin/policy/print`);
+    await p.getByText("1. 요약 통계").waitFor();
+    await shot(p, "admin-14d-policy-print", { full: true });
   }
   if (name === "admin-13-simulation") {  // 교통 시나리오 → AI 자율 운용 업무 초안 생성
     await p.getByRole("button", { name: /교통/ }).click();

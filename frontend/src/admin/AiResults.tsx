@@ -5,10 +5,10 @@ import { api, type Json } from "../lib/api";
 import { CATEGORY, hoursText } from "../lib/format";
 import { PageHeader, Section, Stat } from "../components/ui";
 
-const VERDICT: Record<string, { name: string; cls: string }> = {
-  related: { name: "연관 있음", cls: "bg-indigo-50 text-indigo-700" },
-  unrelated: { name: "연관 없음", cls: "bg-surf-2 text-slate-500" },
-  uncertain: { name: "판단 보류", cls: "bg-amber-50 text-amber-700" },
+const VERDICT: Record<string, { name: string; short: string; cls: string }> = {
+  related: { name: "연관 있음", short: "연관", cls: "bg-indigo-50 text-indigo-700" },
+  unrelated: { name: "연관 없음", short: "무관", cls: "bg-surf-2 text-slate-500" },
+  uncertain: { name: "판단 보류", short: "보류", cls: "bg-amber-50 text-amber-700" },
 };
 
 export default function AiResults() {
@@ -62,11 +62,11 @@ export default function AiResults() {
             <button key={k} onClick={() => set("verdict", k)} className={`rounded-full px-3 py-1 text-xs font-semibold ${verdict === k ? "bg-navy-800 text-white" : "bg-surf-2 text-slate-600"}`}>{l}</button>
           ))}
           {report && <button onClick={() => set("report", "")} className="ml-2 chip bg-violet-50 py-1 text-violet-700">신고 #{report} 관련만 ✕</button>}
-          <span className="ml-auto text-xs text-slate-400">{pairs.length}쌍 · 규칙 점수 높은 순</span>
+          <span className="ml-auto text-xs text-slate-400">연관·무관·보류 = AI 판단(확신도) · 연결 = 그룹 연결 · 인정·해제 = 관리자 판단 · {pairs.length}쌍, 규칙 점수 높은 순</span>
         </div>
         <div className="divide-y divide-slate-100">
           {pairs.slice(0, 60).map((p, i) => (
-            <div key={i} onClick={() => nav(`/admin/reports/${p.a.id}`)} className="grid cursor-pointer grid-cols-[1fr_190px_1.3fr] gap-4 px-4 py-3 text-[12.5px] hover:bg-navy-50/40">
+            <div key={i} onClick={() => nav(`/admin/reports/${p.a.id}`)} className="grid cursor-pointer grid-cols-[1fr_200px_1.3fr] gap-4 px-4 py-3 text-[12.5px] hover:bg-navy-50/40">
               <div className="min-w-0 space-y-1">
                 {[p.a, p.b].map((r: Json) => (
                   <Link key={r.id} to={`/admin/reports/${r.id}`} onClick={(e) => e.stopPropagation()} className="flex items-center gap-1.5 truncate hover:underline">
@@ -79,10 +79,12 @@ export default function AiResults() {
               <div className="space-y-1 text-[11.5px] text-slate-500">
                 <div>의미 {p.semantic_sim} · {p.distance_m}m · {hoursText(p.hours_apart)}</div>
                 <div>규칙 점수 <b className="text-slate-700">{p.rule_score.toFixed(2)}</b></div>
-                <div className="flex items-center gap-1">
-                  <span className={`chip ${VERDICT[p.verdict].cls}`}>{VERDICT[p.verdict].name} {p.confidence ? `${Math.round(p.confidence * 100)}%` : ""}</span>
-                  {p.linked && <span className="chip bg-emerald-50 text-emerald-700">연결</span>}
-                  {p.admin_override && <span className="chip bg-amber-50 text-amber-700">관리자 {p.admin_override === "linked" ? "인정" : "해제"}</span>}
+                <div className="flex flex-nowrap items-center gap-1 whitespace-nowrap">
+                  <span title={`AI 판단: ${VERDICT[p.verdict].name}${p.confidence ? ` · 확신도 ${Math.round(p.confidence * 100)}%` : ""}`}
+                    className={`chip ${VERDICT[p.verdict].cls}`}>{VERDICT[p.verdict].short}{p.confidence ? ` ${Math.round(p.confidence * 100)}%` : ""}</span>
+                  {p.linked && <span title="이상징후 그룹으로 연결됨" className="chip bg-emerald-50 text-emerald-700">연결</span>}
+                  {p.admin_override && <span title={`관리자가 연결을 ${p.admin_override === "linked" ? "인정" : "해제"}함`}
+                    className={`chip ${p.admin_override === "linked" ? "bg-amber-50 text-amber-700" : "bg-errc text-on-errc"}`}>{p.admin_override === "linked" ? "인정" : "해제"}</span>}
                 </div>
               </div>
               <div className="text-slate-600">

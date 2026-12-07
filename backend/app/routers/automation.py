@@ -2,7 +2,7 @@
 
 import json
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import Response
 from pydantic import BaseModel
 from sqlalchemy import select
@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 from ..auth import current_user, require_admin
 from ..db import get_db
 from ..models import AdminUser, AutomationProposal
-from ..services import automation, simulation
+from ..services import automation, kpi, simulation
 from .security import audit
 
 router = APIRouter(prefix="/api", tags=["automation"])
@@ -52,7 +52,40 @@ class SimBody(BaseModel):
 @router.post("/simulation/propose")
 def simulate_propose(body: SimBody, db: Session = Depends(get_db), _: AdminUser = Depends(current_user)):
     res = _simulate(db, body.scenario, body.rain_mm, body.site, body.mode)
-    return {"created": automation.propose_from_simulation(db, res)}
+    run = kpi.save_run(db, res, _.name, note="업무 초안 만들기와 함께 자동 기록")  # 적중률 측정용
+    return {"created": automation.propose_from_simulation(db, res), "run_id": run.id}
+
+
+class RunBody(SimBody):
+    note: str | None = None
+
+
+@router.post("/simulation/runs")
+def simulate_save(body: RunBody, db: Session = Depends(get_db), user: AdminUser = Depends(current_user)):
+    """현재 시뮬레이션 결과를 선제 점검 기록으로 저장 → 7일 뒤 실제 신고와 대조해 적중률 산출."""
+    res = _simulate(db, body.scenario, body.rain_mm, body.site, body.mode)
+    run = kpi.save_run(db, res, user.name, note=body.note)
+    db.commit()
+    return {"id": run.id}
+
+
+@router.get("/simulation/runs")
+def simulate_runs(db: Session = Depends(get_db)):
+    return kpi.runs(db)
+
+
+@router.get("/simulation/runs/{run_id}")
+def simulate_run(run_id: int, db: Session = Depends(get_db)):
+    hit = next((r for r in kpi.runs(db) if r["id"] == run_id), None)
+    if not hit:
+        raise HTTPException(404, "시뮬레이션 기록이 없습니다.")
+    return hit
+
+
+@router.get("/kpi")
+def kpi_view(db: Session = Depends(get_db)):
+    """기술적용계획서 성과지표 7종 실측값."""
+    return kpi.compute(db)
 
 
 # ------------------------------------------------------------------ AI 자율 운용

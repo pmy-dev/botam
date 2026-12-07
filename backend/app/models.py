@@ -267,3 +267,18 @@ class AutomationProposal(Base):
     note: Mapped[str | None] = mapped_column(Text)
     task_id: Mapped[int | None] = mapped_column(Integer)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class SimulationRun(Base):
+    """저장한 시뮬레이션 결과 (선제 점검 적중률 측정용). 이후 실제 신고와 대조한다."""
+
+    __tablename__ = "simulation_runs"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    scenario: Mapped[str] = mapped_column(String(20), index=True)  # rain / traffic
+    title: Mapped[str] = mapped_column(String(200))
+    params: Mapped[dict] = mapped_column(JSON, default=dict)
+    zones: Mapped[list] = mapped_column(JSON, default=list)  # [{cluster_id, title, priority, lat, lng, radius_m}]
+    summary: Mapped[dict] = mapped_column(JSON, default=dict)
+    created_by: Mapped[str] = mapped_column(String(50), default="AI")
+    note: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), index=True)

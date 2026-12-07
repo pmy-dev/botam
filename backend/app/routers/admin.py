@@ -15,7 +15,7 @@ from ..categories import CATEGORIES
 from ..config import settings
 from ..db import get_db
 from ..llm import ai
-from ..models import (ActionTask, AdminAction, AnalysisEvent, CitizenReport, Facility, IssueCluster, PolicyReport,
+from ..models import (ActionTask, AdminAction, AnalysisEvent, AutomationProposal, CitizenReport, Facility, IssueCluster, PolicyReport,
                       ReportClusterLink, ReportPair)
 from ..services import simulation
 from ..services import linking, notify, weather
@@ -68,7 +68,29 @@ def dashboard_summary(db: Session = Depends(get_db)):
     task_counts = Counter(t.status for t in tasks)
     recent = db.scalars(select(AnalysisEvent).order_by(AnalysisEvent.created_at.desc(), AnalysisEvent.id.desc()).limit(8)).all()
     titles = {("c", c.id): c.title for c in clusters}
+    by_id = {c.id: c for c in clusters}
+    tasked = {t.cluster_id for t in tasks}
+    pending = db.scalars(select(AutomationProposal).where(AutomationProposal.status == "pending")
+                         .order_by(AutomationProposal.created_at.desc())).all()
+    open_tasks = [t for t in tasks if t.status != "done" and t.due_date]
+    today = {  # 오늘 할 일: 승인 대기 AI 초안 · 업무 없는 고위험 · 기한 지연 · 24시간 안 마감
+        "pending_count": len(pending),
+        "unassigned_high_count": sum(1 for c in active if c.risk_score >= 70 and c.id not in tasked),
+        "overdue_count": sum(1 for t in open_tasks if t.due_date < now),
+        "due_soon_count": sum(1 for t in open_tasks if now <= t.due_date < now + timedelta(hours=24)),
+        "pending": [{"id": p.id, "title": p.title, "cluster_id": p.cluster_id, "reason": p.reason, "created_at": p.created_at}
+                    for p in pending[:3]],
+        "unassigned_high": [{"id": c.id, "title": c.title, "risk_score": round(c.risk_score), "department": c.suggested_agency}
+                            for c in sorted(active, key=lambda c: -c.risk_score) if c.risk_score >= 70 and c.id not in tasked][:3],
+        "overdue": [{"id": t.id, "title": by_id[t.cluster_id].title if t.cluster_id in by_id else f"업무 #{t.id}",
+                     "department": t.department, "assignee": t.assignee, "due_date": t.due_date,
+                     "days": (now - t.due_date).days} for t in sorted(open_tasks, key=lambda t: t.due_date) if t.due_date < now][:3],
+        "due_soon": [{"id": t.id, "title": by_id[t.cluster_id].title if t.cluster_id in by_id else f"업무 #{t.id}",
+                      "department": t.department, "assignee": t.assignee, "due_date": t.due_date}
+                     for t in sorted(open_tasks, key=lambda t: t.due_date) if now <= t.due_date < now + timedelta(hours=24)][:3],
+    }
     return {
+        "today": today,
         "actions": {
             "tasks_total": len(tasks),
             "requested": task_counts.get("requested", 0), "assigned": task_counts.get("assigned", 0),

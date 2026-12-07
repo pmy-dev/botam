@@ -6,6 +6,7 @@
    → 그룹 생성 · 신고 합류 · 위험도 변경 이력이 실제 시간 흐름대로 쌓인다. (AI 판단은 DB에 저장된 결과 재사용 → 비용 0)
 2) 마지막에 현재 시점으로 재구성하고, AI 요약이 없는 그룹만 요약(저가 모델 소량 호출).
 3) 시연용 업무 처리 내역(현장 점검 요청 → 담당자 배정 → 처리 중 → 완료)을 가상으로 만든다.
+4) 과거 시점의 시뮬레이션 기록(그날까지의 이상징후 기준)과 AI 자율 운용 승인·반려 내역을 만든다 → 성과지표 측정용.
 """
 
 import random
@@ -15,12 +16,16 @@ from sqlalchemy import delete, select, text
 
 from app.db import SessionLocal
 from app.models import (ActionTask, AdminAction, AnalysisEvent, AutomationProposal, CitizenReport, IssueCluster, ReportClusterLink,
-                        ReportPair)
+                        ReportPair, SimulationRun)
+from app.services import kpi, simulation
+from app.services.automation import RULES
 from app.routers.ops import cluster_check_items, members_of
 from app.services.linking import rebuild_clusters
 from app.services.response import STAFF
 
 NOW = datetime.fromisoformat("2026-11-30T10:00:00+09:00")
+# 시연용 과거 시뮬레이션: 날짜 → (시나리오, 강수 mm 또는 교통 모드)
+SIM_DAYS = {"2026-10-18": [("rain", 40)], "2026-11-08": [("rain", 45), ("traffic", "peak")], "2026-11-21": [("traffic", "partial")]}
 START = datetime.fromisoformat("2026-10-01T23:59:00+09:00")
 rng = random.Random(11)
 
@@ -34,7 +39,7 @@ def replay(db):
     # 예전 요약을 재사용하기 위해 보관 (제목·요약·원인·권고)
     old = {frozenset(members_of(db, c.id)): (c.title, c.summary, c.cause_hypothesis, c.recommendation)
            for c in db.scalars(select(IssueCluster))}
-    for t in (AnalysisEvent, ActionTask, AdminAction, AutomationProposal, ReportClusterLink, IssueCluster):
+    for t in (AnalysisEvent, ActionTask, AdminAction, AutomationProposal, SimulationRun, ReportClusterLink, IssueCluster):
         db.execute(delete(t))
     db.execute(text("UPDATE report_pairs SET admin_override = NULL"))
     db.commit()
@@ -42,6 +47,13 @@ def replay(db):
     day = START
     while day < NOW:
         rebuild_clusters(db, now=day, as_of=day, summarize=False)
+        for sim in SIM_DAYS.get(day.date().isoformat(), []):  # 그날까지의 이상징후로 돌린 시뮬레이션 기록 (이후 신고와 대조)
+            try:
+                res = simulation.simulate_rain(db, sim[1]) if sim[0] == "rain" else simulation.simulate_traffic(db, None, sim[1])
+                kpi.save_run(db, res, "관리자", created_at=day, note="시연용 과거 기록 (그날까지의 데이터로 재현)")
+                db.commit()
+            except Exception as e:  # noqa: BLE001
+                print("시뮬레이션 기록 실패:", sim, e)
         day += timedelta(days=1)
     # 최종 상태: 예전 요약 복원 → 구성원이 같은 그룹은 AI 를 다시 부르지 않음
     rebuild_clusters(db, now=NOW, as_of=NOW, summarize=False)
@@ -128,8 +140,48 @@ def demo_ops(db):
         c.status = "resolved"
         for r in reports:
             r.status, r.closed_at = "resolved", task.completed_at
+    demo_automation(db, plan)
     db.commit()
     print("시연용 업무 처리:", {k: list(plan.values()).count(k) for k in set(plan.values())})
+
+
+def demo_automation(db, plan):
+    """AI 자율 운용 승인·반려 내역 (가상). 업무가 만들어진 그룹 일부는 AI 초안 승인으로 생긴 것으로 기록."""
+    tasks = {t.cluster_id: t for t in db.scalars(select(ActionTask))}
+    n = 0
+    for cid, stage in plan.items():
+        t = tasks.get(cid)
+        c = db.get(IssueCluster, cid)
+        if not t or not c or n >= 5:
+            continue
+        rule = "unassigned_high_risk" if c.risk_score >= 70 else "simulation"
+        at = t.created_at - timedelta(hours=1)
+        p = AutomationProposal(rule=rule, cluster_id=cid, title=f"현장 점검 · {c.title}", status="approved",
+                               reason=f"위험도 {round(c.risk_score)}점 · 점검 업무 없음" if rule == "unassigned_high_risk" else "시뮬레이션 우선순위 상 구역",
+                               payload={"department": t.department, "priority": t.priority, "due_hours": 48,
+                                        "checklist": [x["item"] for x in t.checklist or []]},
+                               decided_by="관리자", decided_at=t.created_at, task_id=t.id, created_at=at)
+        db.add(p)
+        db.flush()
+        ev(db, at, "automation_proposed", "AI", cluster_id=cid, proposal_id=p.id, rule=rule, rule_name=RULES[rule]["name"], reason=p.reason)
+        ev(db, t.created_at, "automation_approved", "관리자", cluster_id=cid, proposal_id=p.id, rule_name=RULES[rule]["name"], task_id=t.id)
+        n += 1
+    # 반려 1건: 업무가 없는 그룹 중 하나 (8일 전 결정 → 재제안 금지 기간 지남)
+    free = [c for c in db.scalars(select(IssueCluster)) if c.id not in tasks]
+    if free:
+        c = free[0]
+        at = NOW - timedelta(days=8, hours=2)
+        p = AutomationProposal(rule="unassigned_high_risk", cluster_id=c.id, title=f"현장 점검 · {c.title}", status="rejected",
+                               reason=f"위험도 {round(c.risk_score)}점 · 점검 업무 없음", payload={"department": c.suggested_agency,
+                               "priority": "normal", "due_hours": 48, "checklist": []}, decided_by="관리자",
+                               decided_at=at + timedelta(hours=2), note="같은 구간 정기 순찰에 이미 포함됨 (시연용)", created_at=at)
+        db.add(p)
+        db.flush()
+        ev(db, at, "automation_proposed", "AI", cluster_id=c.id, proposal_id=p.id, rule="unassigned_high_risk",
+           rule_name=RULES["unassigned_high_risk"]["name"], reason=p.reason)
+        ev(db, p.decided_at, "automation_rejected", "관리자", cluster_id=c.id, proposal_id=p.id,
+           rule_name=RULES["unassigned_high_risk"]["name"], note=p.note)
+    print("자율 운용 내역: 승인", n, "반려", 1 if free else 0)
 
 
 if __name__ == "__main__":

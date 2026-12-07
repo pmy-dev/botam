@@ -8,3 +8,4 @@ screenshots/_video/
 *.log
 frontend/scripts/_*.mjs
 .claude/
+portfolio/

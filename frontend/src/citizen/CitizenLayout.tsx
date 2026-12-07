@@ -8,16 +8,18 @@ export default function CitizenLayout() {
   const { pathname } = useLocation();
   useEffect(() => { if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {}); }, []);
   const title = TITLES[pathname];
+  useEffect(() => { document.title = `${title ?? "시민 신고"} | 시티시그널`; }, [title]);
   return (
     <div className="min-h-full bg-[#efe9df]">
+      <a href="#main" className="skip-link">본문 바로가기</a>
       <div className="relative mx-auto flex min-h-screen max-w-[430px] flex-col bg-warm shadow-xl">
         {title && (
           <header className="sticky top-0 z-[1000] flex h-14 items-center bg-warm/95 px-3 backdrop-blur">
-            <Link to="/citizen" className="grid h-10 w-10 place-items-center rounded-2xl bg-white text-ink ring-1 ring-warm-line"><ChevronLeft size={22} /></Link>
+            <Link to="/citizen" aria-label="처음 화면으로" className="grid h-10 w-10 place-items-center rounded-2xl bg-white text-ink ring-1 ring-warm-line"><ChevronLeft size={22} /></Link>
             <h1 className="flex-1 pr-10 text-center text-[16px] font-extrabold text-ink">{title}</h1>
           </header>
         )}
-        <Outlet />
+        <main id="main" tabIndex={-1} className="flex flex-1 flex-col outline-none"><Outlet /></main>
       </div>
     </div>
   );

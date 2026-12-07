@@ -6,7 +6,7 @@ export default function Done() {
   const r = state ?? { receipt_code: "CS-000000-0000", lookup_token: "------", notify: false };
   return (
     <div className="flex-1 px-5 pb-10 pt-10 text-center">
-      <div className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-emerald-50"><CheckCircle2 size={44} className="text-emerald-500" /></div>
+      <div aria-hidden="true" className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-emerald-50"><CheckCircle2 size={44} className="text-emerald-500" /></div>
       <h2 className="mt-4 text-[22px] font-extrabold text-ink">신고가 접수되었어요</h2>
       <p className="mt-1.5 text-[14px] text-mute">소중한 신고 감사합니다. 처리 상황은 아래 번호로 확인할 수 있어요.</p>
 
@@ -14,7 +14,7 @@ export default function Done() {
         <div className="label">접수번호</div>
         <div className="mt-1 flex items-center justify-between">
           <span className="font-mono text-[22px] font-extrabold tracking-wide text-teal-d">{r.receipt_code}</span>
-          <button onClick={() => navigator.clipboard?.writeText(`${r.receipt_code} / ${r.lookup_token}`)} className="flex items-center gap-1 text-xs font-semibold text-mute"><Copy size={14} /> 복사</button>
+          <button onClick={() => navigator.clipboard?.writeText(`${r.receipt_code} / ${r.lookup_token}`)} aria-label="접수번호와 조회용 비밀번호 복사" className="flex items-center gap-1 text-xs font-semibold text-mute"><Copy size={14} /> 복사</button>
         </div>
         <div className="mt-4 flex items-center gap-1 label"><KeyRound size={12} /> 조회용 비밀번호</div>
         <div className="mt-1 font-mono text-[22px] font-extrabold tracking-[0.3em] text-ink">{r.lookup_token}</div>

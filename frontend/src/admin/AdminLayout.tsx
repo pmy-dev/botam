@@ -2,7 +2,7 @@ import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import {
   BarChart3, Bot, BrainCircuit, Boxes, FileBarChart2, Gauge, History, Inbox, LayoutDashboard, LockKeyhole, LogOut, Map, Radar,
-  Search, ShieldAlert, Sparkles, Wrench,
+  Search, ShieldAlert, Sparkles, Target, Wrench,
 } from "lucide-react";
 import { api, type Json } from "../lib/api";
 import AlertBell from "../components/AlertBell";
@@ -29,6 +29,7 @@ const NAV = [
     { to: "/admin/busan", label: "부산 민원 동향", icon: BarChart3 },
     { to: "/admin/simulation", label: "디지털트윈 시뮬레이션", icon: Boxes },
     { to: "/admin/policy", label: "정책 수요 리포트", icon: FileBarChart2 },
+    { to: "/admin/kpi", label: "성과지표", icon: Target },
   ] },
 ];
 
@@ -45,8 +46,8 @@ export default function AdminLayout() {
   const fullBleed = pathname === "/admin/map";
 
   return (
-    <div className="flex min-h-full bg-surf">
-      <div className="w-[256px] shrink-0 bg-surf-1">
+    <div className="flex min-h-full bg-surf print:bg-white">
+      <div className="w-[256px] shrink-0 bg-surf-1 print:hidden">
         <aside className="sticky top-0 flex h-screen flex-col px-3 pb-3">
           <div className="flex items-center gap-2.5 px-3 pb-2 pt-4">
             <div className="grid h-10 w-10 place-items-center rounded-2xl bg-navy-800 text-white"><img src="/icon.svg" className="h-10 w-10" alt="" /></div>
@@ -78,7 +79,7 @@ export default function AdminLayout() {
       </div>
       <main className="flex min-w-0 flex-1 flex-col">
         {!fullBleed && (
-          <header className="sticky top-0 z-[1100] flex h-[72px] shrink-0 items-center gap-4 bg-surf/95 px-6 backdrop-blur">
+          <header className="sticky top-0 z-[1100] print:hidden flex h-[72px] shrink-0 items-center gap-4 bg-surf/95 px-6 backdrop-blur">
             <form onSubmit={(e) => { e.preventDefault(); nav(`/admin/reports?q=${encodeURIComponent(q)}`); }}
               className="flex h-12 max-w-[520px] flex-1 items-center gap-3 rounded-full bg-surf-3 px-5 text-on-surf-v">
               <Search size={18} />

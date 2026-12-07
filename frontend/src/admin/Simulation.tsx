@@ -3,7 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { Circle, CircleMarker, Marker, Tooltip } from "react-leaflet";
 import L from "leaflet";
 import type { Map as LMap } from "leaflet";
-import { Bot, Building2, ChevronRight, CloudRain, Construction, Crosshair, Download, Info, Layers, ListChecks, MapPinned, Satellite, Sparkles, Users, X } from "lucide-react";
+import { Bot, Building2, History, Save, ChevronRight, CloudRain, Construction, Crosshair, Download, Info, Layers, ListChecks, MapPinned, Satellite, Sparkles, Users, X } from "lucide-react";
 import { api, type Json } from "../lib/api";
 import { CATEGORY, EDC_CENTER, STATUS } from "../lib/format";
 import BaseMap from "../components/BaseMap";
@@ -69,6 +69,15 @@ export default function Simulation() {
       const r = await api.post("/simulation/propose", body);
       setMsg(r);
       setD(await api.get(`/simulation?${query()}`));
+    } finally { setBusy(false); }
+  }
+
+  async function saveRun() {
+    setBusy(true);
+    try {
+      const body = scenario === "rain" ? { scenario, rain_mm: RAIN.find((x) => x.key === rain)!.mm ?? null } : { scenario, mode, site };
+      const r = await api.post("/simulation/runs", body);
+      setMsg({ saved: r.id });
     } finally { setBusy(false); }
   }
 
@@ -148,9 +157,19 @@ export default function Simulation() {
                 <button disabled={busy || s.without_task === 0} onClick={propose} className="btn-primary disabled:opacity-40"><Bot size={15} /> 업무 초안 만들기 ({s.without_task}곳)</button>
                 <a href={`/api/simulation/geojson?${query()}`} className="btn-ghost" title="디지털트윈·도시통합플랫폼 연계용 GeoJSON"><Download size={15} /> GeoJSON</a>
               </div>
-              {msg && (
-                <div className="mt-2 rounded-xl bg-teal-l px-3 py-2 text-[12.5px] text-teal-d">
+              <div className="mt-2 grid grid-cols-2 gap-2">
+                <button disabled={busy} onClick={saveRun} className="btn-tonal py-1.5 text-[13px] disabled:opacity-40" title="7일 뒤 실제 신고와 대조해 선제 점검 적중률을 계산합니다"><Save size={14} /> 결과 기록</button>
+                <Link to="/admin/simulation/runs" className="btn-ghost py-1.5 text-[13px]"><History size={14} /> 기록·적중률</Link>
+              </div>
+              {msg?.created !== undefined && (
+                <div role="status" className="mt-2 rounded-xl bg-teal-l px-3 py-2 text-[12.5px] text-teal-d">
                   AI가 업무 초안 {msg.created}건을 만들었습니다. <Link to="/admin/automation" className="font-bold underline">AI 자율 운용에서 승인</Link>
+                  {msg.run_id && <> · 결과도 <Link to={`/admin/simulation/runs/${msg.run_id}`} className="font-bold underline">기록</Link>했습니다.</>}
+                </div>
+              )}
+              {msg?.saved && (
+                <div role="status" className="mt-2 rounded-xl bg-teal-l px-3 py-2 text-[12.5px] text-teal-d">
+                  결과를 기록했습니다. 7일 뒤 실제 신고와 대조해 적중률을 계산합니다. <Link to={`/admin/simulation/runs/${msg.saved}`} className="font-bold underline">기록 보기</Link>
                 </div>
               )}
             </div>

@@ -45,31 +45,31 @@ export default function Lookup() {
   return (
     <div className="flex-1 space-y-4 px-4 pb-10 pt-5">
       <div className="space-y-2 rounded-[22px] bg-white p-4 ring-1 ring-warm-line">
-        <div className="label">접수번호</div>
-        <input value={code} onChange={(e) => setCode(e.target.value)} placeholder="CS-000000-0000" className="w-full rounded-xl bg-warm px-3.5 py-3 font-mono text-[15px] ring-1 ring-warm-line outline-none" />
-        <div className="label pt-1">조회용 비밀번호 (6자리)</div>
-        <input value={token} onChange={(e) => setToken(e.target.value)} placeholder="영문·숫자 6자리" className="w-full rounded-xl bg-warm px-3.5 py-3 font-mono text-[15px] uppercase tracking-widest ring-1 ring-warm-line outline-none" />
+        <label htmlFor="lk-code" className="label block">접수번호</label>
+        <input id="lk-code" autoComplete="off" value={code} onChange={(e) => setCode(e.target.value)} placeholder="CS-000000-0000" className="w-full rounded-xl bg-warm px-3.5 py-3 font-mono text-[15px] ring-1 ring-warm-line outline-none" />
+        <label htmlFor="lk-token" className="label block pt-1">조회용 비밀번호 (6자리)</label>
+        <input id="lk-token" autoComplete="off" value={token} onKeyDown={(e) => e.key === "Enter" && lookup()} onChange={(e) => setToken(e.target.value)} placeholder="영문·숫자 6자리" className="w-full rounded-xl bg-warm px-3.5 py-3 font-mono text-[15px] uppercase tracking-widest ring-1 ring-warm-line outline-none" />
         <button onClick={lookup} className="btn-primary !rounded-[22px] !bg-teal mt-2 w-full py-3">조회하기</button>
-        {err && <div className="text-sm font-semibold text-red-600">{err}</div>}
+        <div role="alert" className="text-sm font-semibold text-red-700 empty:hidden">{err}</div>
       </div>
 
       {r && (
-        <div className="rounded-[22px] bg-white p-5 ring-1 ring-warm-line">
+        <section aria-label="신고 처리 상황" className="rounded-[22px] bg-white p-5 ring-1 ring-warm-line">
           <div className="text-xs text-mute">{r.receipt_code} · {r.category} · {fmtDate(r.created_at)} 접수</div>
           <div className="mt-1 text-[17px] font-bold text-ink">{r.title}</div>
           <div className={`mt-1 inline-block rounded-full px-2.5 py-1 text-xs font-bold ${r.status === "canceled" ? "bg-warm text-mute" : "bg-teal-l text-teal-d"}`}>현재 단계 · {r.status_label}</div>
           {r.status !== "canceled" && (
-            <ol className="mt-5">
+            <ol className="mt-5" aria-label="처리 단계">
               {STEPS.map((s, i) => {
                 const done = i <= cur;
                 return (
-                  <li key={s.key} className="relative flex gap-3 pb-5 last:pb-0">
+                  <li key={s.key} aria-current={i === cur ? "step" : undefined} className="relative flex gap-3 pb-5 last:pb-0">
                     {i < STEPS.length - 1 && <span className={`absolute left-[13px] top-7 h-[calc(100%-20px)] w-0.5 ${i < cur ? "bg-teal" : "bg-warm-line"}`} />}
-                    <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-bold ${done ? "bg-teal text-white" : "bg-warm text-mute"} ${i === cur ? "ring-4 ring-teal/30" : ""}`}>
+                    <span aria-hidden="true" className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-bold ${done ? "bg-teal text-white" : "bg-warm text-mute"} ${i === cur ? "ring-4 ring-teal/30" : ""}`}>
                       {i < cur ? <Check size={14} strokeWidth={3} /> : i + 1}
                     </span>
-                    <div className={done ? "" : "opacity-50"}>
-                      <div className="text-[14px] font-bold text-ink">{s.label}</div>
+                    <div className={done ? "" : "opacity-70"}>
+                      <div className="text-[14px] font-bold text-ink">{s.label}<span className="sr-only">{i < cur ? " (완료)" : i === cur ? " (현재 단계)" : " (예정)"}</span></div>
                       <div className="text-[12px] text-mute">{s.desc}</div>
                     </div>
                   </li>
@@ -104,14 +104,14 @@ export default function Lookup() {
               {r.can_add_images ? (
                 <label className="btn-ghost !rounded-[22px] !border-warm-line !bg-white !text-teal-d cursor-pointer py-2.5 text-[13px]">
                   <Camera size={15} /> 사진 보완 ({r.image_count}/3)
-                  <input type="file" accept="image/jpeg,image/png,image/webp" multiple className="hidden" onChange={(e) => addPhotos(e.target.files)} />
+                  <input type="file" accept="image/jpeg,image/png,image/webp" multiple className="sr-only" onChange={(e) => addPhotos(e.target.files)} />
                 </label>
               ) : <div />}
               {r.can_cancel && <button onClick={cancel} className="btn-ghost !rounded-[22px] !border-warm-line !bg-white !text-coral py-2.5 text-[13px]"><XCircle size={15} /> 신고 취소</button>}
             </div>
           )}
-          {msg && <div className="mt-2 text-[12px] font-semibold text-teal-d">{msg}</div>}
-        </div>
+          <div role="status" className="mt-2 text-[12px] font-semibold text-teal-d empty:hidden">{msg}</div>
+        </section>
       )}
     </div>
   );

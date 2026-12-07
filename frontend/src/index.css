@@ -40,18 +40,24 @@
   /* 시민 앱 (시안 D) */
   --color-warm: #fbf7f1;
   --color-warm-line: #efe8de;
-  --color-teal: #0f9d8a;
+  --color-teal: #0b7d6e;      /* 흰 글자 대비 5.0:1 (KWCAG 4.5:1 이상) */
   --color-teal-d: #0b6e61;
   --color-teal-l: #d9f3ee;
-  --color-coral: #ff7a59;
+  --color-coral: #bb3f24;     /* 흰 글자 대비 5.5:1 */
   --color-coral-l: #ffe8e0;
   --color-sun: #ffc94a;
   --color-sun-l: #fff4d6;
   --color-ink: #1f2a2e;
-  --color-mute: #6b7a7e;
+  --color-mute: #5b696d;      /* 미색 바탕 대비 5.3:1 */
 }
 
 html, body, #root { height: 100%; }
+
+/* 웹 접근성: 키보드 초점 표시 · 본문 바로가기 · 움직임 줄이기 */
+:focus-visible { outline: 3px solid #0b6e61; outline-offset: 2px; border-radius: 8px; }
+.skip-link { position: absolute; left: 8px; top: -60px; z-index: 3000; padding: 10px 16px; border-radius: 12px; background: #1f2a2e; color: #fff; font-weight: 800; }
+.skip-link:focus { top: 8px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
 body { @apply bg-surf text-on-surf antialiased; font-feature-settings: "tnum"; }
 
 /* 카드: M3 elevated(흰 바탕 + 약한 그림자) */
@@ -70,3 +76,10 @@ body { @apply bg-surf text-on-surf antialiased; font-feature-settings: "tnum"; }
 .leaflet-div-icon.num-icon { background: transparent; border: none; }
 /* 고배율 화면에서 타일 경계에 생기는 가는 선 완화 */
 .leaflet-container img.leaflet-tile { mix-blend-mode: plus-lighter; }
+
+/* 인쇄: 관리자 메뉴·앱바는 숨기고 문서만 A4로 */
+@page { size: A4; margin: 16mm 14mm; }
+@media print {
+  html, body, #root { height: auto; background: #fff; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
