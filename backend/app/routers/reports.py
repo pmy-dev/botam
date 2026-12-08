@@ -16,8 +16,9 @@ from ..config import settings
 from ..db import SessionLocal, get_db
 from ..llm.embeddings import embed_texts
 from ..auth import current_user
-from ..models import ActionTask, AdminUser, AnalysisEvent, CitizenReport, Notification, IssueCluster, ReportAnalysis, ReportClusterLink, ReportImage, ReportPair
+from ..models import ActionTask, AdminUser, AnalysisEvent, CitizenEmpathy, CitizenMember, CitizenReport, Notification, IssueCluster, ReportAnalysis, ReportClusterLink, ReportImage, ReportPair
 from ..services.linking import analyze_new_report
+from .members import member_id_of
 from ..services import notify, ratelimit
 from ..services.privacy import blur_image, mask_pii
 from ..services.structuring import analyze_report
@@ -94,8 +95,11 @@ async def create_report(
     except ValueError as e:
         raise HTTPException(400, str(e))
 
+    member = db.get(CitizenMember, member_id_of(request)) if member_id_of(request) else None
+    if member and not phone and member.notify_agreed:  # 회원은 가입 때 동의한 번호로 알림
+        phone = notify.decrypt(member.phone_enc)
     token = secrets.token_hex(3).upper()  # 조회용 비밀키 6자리 (원문은 저장하지 않음)
-    receipt = f"CS-{datetime.now():%y%m%d}-{secrets.token_hex(2).upper()}"
+    receipt = f"BT-{datetime.now():%y%m%d}-{secrets.token_hex(2).upper()}"
     report = CitizenReport(
         receipt_code=receipt,
         lookup_token_hash=_hash_token(token),
@@ -107,6 +111,7 @@ async def create_report(
         occurred_at=occurred_at,
         status="analyzing",
         contact_enc=notify.encrypt(phone) if phone else None,
+        member_id=member.id if member else None,
     )
     db.add(report)
     db.flush()
@@ -114,7 +119,7 @@ async def create_report(
     notify.notify_report(db, report, "received")
     db.commit()
     background.add_task(_run_analysis, report.id)
-    return {"receipt_code": receipt, "lookup_token": token, "notify": bool(phone)}
+    return {"receipt_code": receipt, "lookup_token": token, "notify": bool(phone), "member": bool(member)}
 
 
 async def _save_images(db: Session, report: CitizenReport, images: list[UploadFile]) -> None:
@@ -139,18 +144,22 @@ async def _save_images(db: Session, report: CitizenReport, images: list[UploadFi
                            blurred_faces=found["faces"], blurred_plates=found["plates"]))
 
 
-def _own_report(db: Session, receipt_code: str, token: str) -> CitizenReport:
+def _own_report(db: Session, receipt_code: str, token: str, request: Request | None = None) -> CitizenReport:
+    """본인 신고 확인: 접수번호+비밀키, 또는 로그인한 회원 본인의 신고."""
     report = db.scalar(select(CitizenReport).where(CitizenReport.receipt_code == receipt_code.strip()))
-    if not report or not secrets.compare_digest(report.lookup_token_hash, _hash_token(token.strip().upper())):
+    mid = member_id_of(request) if request is not None else None
+    if report and mid and report.member_id == mid:
+        return report
+    if not report or not token or not secrets.compare_digest(report.lookup_token_hash, _hash_token(token.strip().upper())):
         raise HTTPException(404, "접수번호 또는 비밀키가 맞지 않습니다.")
     return report
 
 
 @router.post("/{receipt_code}/cancel")
-def cancel_report(receipt_code: str, token: str = Form(...), request: Request = None, db: Session = Depends(get_db)):
+def cancel_report(receipt_code: str, token: str = Form(""), request: Request = None, db: Session = Depends(get_db)):
     """시민 본인 신고 취소 (현장 점검 시작 전까지)."""
     ratelimit.limit(request, "own", 20, 600, "요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.")
-    r = _own_report(db, receipt_code, token)
+    r = _own_report(db, receipt_code, token, request)
     if r.status in ("in_progress", "resolved", "canceled"):
         raise HTTPException(400, "현장 점검이 시작되었거나 이미 처리된 신고는 취소할 수 없습니다.")
     r.status, r.closed_at = "canceled", datetime.now(timezone.utc)
@@ -163,11 +172,11 @@ def cancel_report(receipt_code: str, token: str = Form(...), request: Request = 
 
 
 @router.post("/{receipt_code}/images")
-async def add_images(receipt_code: str, token: str = Form(...), images: list[UploadFile] = File(...),
+async def add_images(receipt_code: str, token: str = Form(""), images: list[UploadFile] = File(...),
                      request: Request = None, db: Session = Depends(get_db)):
     """시민 사진 보완 (최대 3장, 처리 완료 전까지)."""
     ratelimit.limit(request, "own", 20, 600, "요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.")
-    r = _own_report(db, receipt_code, token)
+    r = _own_report(db, receipt_code, token, request)
     if r.status in ("resolved", "canceled"):
         raise HTTPException(400, "처리가 끝난 신고에는 사진을 추가할 수 없습니다.")
     if len(r.images) + len(images) > 3:
@@ -179,9 +188,9 @@ async def add_images(receipt_code: str, token: str = Form(...), images: list[Upl
 
 
 @router.get("/lookup")
-def lookup_report(receipt_code: str, token: str, request: Request = None, db: Session = Depends(get_db)):
+def lookup_report(receipt_code: str, token: str = "", request: Request = None, db: Session = Depends(get_db)):
     ratelimit.limit(request, "lookup", 30, 600, "조회 시도가 너무 많습니다. 10분 후 다시 시도해 주세요.")
-    report = _own_report(db, receipt_code, token)
+    report = _own_report(db, receipt_code, token, request)
     # 처리 결과 회신: 이 신고가 속한 이상징후 그룹의 현장 점검 업무 결과
     link = db.scalar(select(ReportClusterLink).where(ReportClusterLink.report_id == report.id,
                                                      ReportClusterLink.removed_by_admin.is_(False)))
@@ -267,8 +276,13 @@ def add_empathy(report_id: int, request: Request = None, db: Session = Depends(g
     report = db.get(CitizenReport, report_id)
     if not report:
         raise HTTPException(404)
-    if not ratelimit.once(request, "empathy", report_id):
+    mid = member_id_of(request)
+    if mid and db.get(CitizenEmpathy, (mid, report_id)):
         raise HTTPException(409, "이미 '나도 겪었어요'를 누른 신고입니다.")
+    if not ratelimit.once(request, "empathy", report_id) and not mid:
+        raise HTTPException(409, "이미 '나도 겪었어요'를 누른 신고입니다.")
+    if mid and db.get(CitizenMember, mid):
+        db.add(CitizenEmpathy(member_id=mid, report_id=report_id))
     report.empathy_count += 1
     db.commit()
     return {"empathy_count": report.empathy_count}

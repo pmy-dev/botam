@@ -389,7 +389,7 @@ def rebuild_clusters(db: Session, now: datetime | None = None, summarize: bool =
 
     for a in webhook_alerts:  # 고위험 이상징후 메신저 경보 (ALERT_WEBHOOK_URL 설정 시)
         c = db.get(IssueCluster, a["cluster_id"])
-        notify.send_webhook({**a, "title": c.title if c else "", "text": f"[CITY SIGNAL] 고위험 이상징후: {c.title if c else ''} (위험도 {a['risk']})"})
+        notify.send_webhook({**a, "title": c.title if c else "", "text": f"[보탬] 고위험 이상징후: {c.title if c else ''} (위험도 {a['risk']})"})
     return {"edges": len(edges), "clusters": len(plan), "summarized": len(to_summarize)}
 
 

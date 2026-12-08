@@ -2,8 +2,8 @@ import { Link, useLocation } from "react-router-dom";
 import { CheckCircle2, Copy, KeyRound, Sparkles } from "lucide-react";
 
 export default function Done() {
-  const { state } = useLocation() as { state: { receipt_code: string; lookup_token: string; notify?: boolean } | null };
-  const r = state ?? { receipt_code: "CS-000000-0000", lookup_token: "------", notify: false };
+  const { state } = useLocation() as { state: { receipt_code: string; lookup_token: string; notify?: boolean; member?: boolean } | null };
+  const r = state ?? { receipt_code: "BT-000000-0000", lookup_token: "------", notify: false };
   return (
     <div className="flex-1 px-5 pb-10 pt-10 text-center">
       <div aria-hidden="true" className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-emerald-50"><CheckCircle2 size={44} className="text-emerald-500" /></div>
@@ -22,7 +22,19 @@ export default function Done() {
         {r.notify && <p className="mt-2 rounded-lg bg-emerald-50 p-2.5 text-[12px] leading-relaxed text-emerald-800">알림을 신청하셨어요. 현장 점검 시작과 조치 완료 때 문자로 알려드립니다.</p>}
       </div>
 
-      <div className="mt-4 flex items-start gap-2 rounded-2xl bg-teal-l p-4 text-left text-[13px] leading-relaxed text-teal-d">
+      {r.member ? (
+        <Link to="/citizen/me" className="mt-4 flex items-center gap-3 rounded-2xl bg-sun-l p-4 text-left">
+          <span aria-hidden="true" className="text-[28px] leading-none">🌡️</span>
+          <span className="flex-1 text-[13px] leading-relaxed text-[#6b5c3c]"><b className="text-[14.5px] text-ink">나의 보탬 · 신고참여 +3점</b><br />담당 부서가 숨은 문제로 확인하면 +10점, 처리되면 +10점이 활동기여로 더 쌓여요.</span>
+        </Link>
+      ) : (
+        <Link to="/citizen/join" className="mt-4 flex items-center gap-3 rounded-2xl bg-sun-l p-4 text-left">
+          <span aria-hidden="true" className="text-[28px] leading-none">🌡️</span>
+          <span className="flex-1 text-[13px] leading-relaxed text-[#6b5c3c]"><b className="text-[14.5px] text-ink">다음 신고부터 '나의 보탬'을 모아 보세요</b><br />가입하면 신고가 확인·처리될 때마다 점수가 쌓이고 보탬 배지를 받아요.</span>
+        </Link>
+      )}
+
+      <div className="mt-3 flex items-start gap-2 rounded-2xl bg-teal-l p-4 text-left text-[13px] leading-relaxed text-teal-d">
         <Sparkles size={16} className="mt-0.5 shrink-0" />
         AI가 근처의 비슷한 신고와 함께 분석해, 공통 원인이 의심되면 담당 부서에 우선 점검을 제안합니다.
       </div>

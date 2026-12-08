@@ -17,7 +17,7 @@ const FONT = "https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web
 
 // ---- API (대상 이상징후 찾기·분석 대기용)
 const loginRes = await fetch("http://localhost:8000/api/auth/login", { method: "POST", headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({ username: "admin", password: "citysignal2026!" }) });
+  body: JSON.stringify({ username: "admin", password: "botam2026!" }) });
 const cookie = loginRes.headers.getSetCookie().map((c) => c.split(";")[0]).join("; ");
 const api = (p) => fetch(`http://localhost:8000/api${p}`, { headers: { cookie } }).then((r) => r.json());
 const clusters = await api("/clusters");
@@ -91,7 +91,7 @@ const card = (title, sub, foot) => `<!doctype html><html><head><meta charset="ut
   body{margin:0;height:100vh;display:grid;place-items:center;background:radial-gradient(circle at 75% 20%,#0d5c5a,#002e2e 60%);color:#fff;font-family:'Pretendard Variable',Pretendard,sans-serif}
   .w{width:1100px}.k{color:#6fd8d6;font-weight:700;font-size:22px}h1{font-size:64px;margin:14px 0 18px;letter-spacing:-1px;line-height:1.15}
   p{font-size:25px;line-height:1.6;color:#cce8e7;margin:0}.f{margin-top:46px;font-size:17px;color:#9cc}</style></head>
-  <body><div class="w"><div class="k">CITY SIGNAL AI · 에코델타시티 도시행정 AX</div><h1>${title}</h1><p>${sub}</p><div class="f">${foot}</div></div></body></html>`;
+  <body><div class="w"><div class="k">보탬 · 에코델타시티 도시행정 AX</div><h1>${title}</h1><p>${sub}</p><div class="f">${foot}</div></div></body></html>`;
 
 // ---- 시민 앱 무대 (왼쪽 설명 + 오른쪽 휴대폰)
 const stage = (src, step) => `<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="${FONT}"><style>
@@ -153,7 +153,7 @@ console.log("report", code);
 await go("/admin/login");
 await cap("② 담당 공무원 · <b>관리자 대시보드</b> 로그인 (관리자·담당자 역할 권한, 접속 감사 기록)", 600);
 await type(page.getByPlaceholder("아이디"), "admin", 80);
-await type(page.getByPlaceholder("비밀번호"), "citysignal2026!", 50);
+await type(page.getByPlaceholder("비밀번호"), "botam2026!", 50);
 await click(page.getByRole("button", { name: "로그인" }), 300);
 await page.waitForURL(`${BASE}/admin`);
 await page.waitForLoadState("networkidle").catch(() => {});
@@ -220,6 +220,17 @@ await page.frameLocator("#app").locator("body").evaluate(() => {
 });
 await cap("담당 부서 회신과 <b>알림 발송 내역</b><small>문자·알림톡 연동은 실증 단계에서 적용 (현재 모의 발송)</small>", 5000);
 
+// =========================================================== 3-2. 시민 참여 리워드 (선택 회원 · 보탬)
+await page.request.post(`${BASE}/api/citizen/login`, { data: { phone: "010-0000-2026", password: "citizen2026" } });
+await setStage(`${BASE}/citizen/me`, "③-2 시민 참여 리워드");
+await cap("가입하면 <b>나의 보탬</b>이 쌓여요<small>신고참여 · 공감참여 · 활동기여 — 담당 부서가 확인·처리한 신고마다 +10점 · 가입은 선택</small>", 4000);
+await page.frameLocator("#app").locator("body").evaluate(() => {
+  const t0 = performance.now();
+  const step = (t) => { const k = Math.min(1, (t - t0) / 2200); scrollTo(0, 620 * (0.5 - Math.cos(Math.PI * k) / 2)); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+});
+await cap("<b>보탬 배지 5단계·도전 배지</b>로 모범 시민 참여를 인정<small>신고·공감 점수는 하루 10점 상한으로 도배 방지 · 닉네임·순위는 비공개</small>", 4500);
+
 // =========================================================== 4. 정책 수요
 await go("/admin/policy");
 await cap("반복되는 문제는 <b>정책 수요 리포트</b>로 · 부산시 실제 민원 통계와 비교해 예산·정책 근거로 활용", 4000);
@@ -250,7 +261,7 @@ await go("/admin/kpi");
 await cap("<b>성과지표</b> · 계획서의 정량 지표 7종을 운영 데이터에서 같은 산식으로 실측 (시연 데이터 기준)", 4500);
 
 // =========================================================== 6. 아웃트로
-await page.setContent(card("CITY SIGNAL AI",
+await page.setContent(card("보탬",
   "AI는 연결과 근거를 제시하고, 판단은 담당자가 합니다.<br>시민 신고가 현장 조치와 정책으로 이어지는 도시 행정 AX",
   "가상 신고 236건 기준 연결 정밀도 1.00 · 재현율 0.88 (실증 단계에서 실제 신고로 재측정 예정)"), { waitUntil: "load" });
 await sleep(5500);
@@ -259,7 +270,7 @@ const vid = page.video();
 await ctx.close();
 await browser.close();
 const webm = await vid.path();
-const mp4 = `${OUT}CITY_SIGNAL_AI_시연영상.mp4`;
+const mp4 = `${OUT}보탬_시연영상.mp4`;
 execFileSync(ffmpeg, ["-y", "-i", webm, "-c:v", "libx264", "-preset", "slow", "-crf", "22", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-r", "30", mp4], { stdio: "ignore" });
 rmSync(TMP, { recursive: true, force: true });
 console.log("saved", mp4);

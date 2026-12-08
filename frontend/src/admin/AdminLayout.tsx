@@ -52,7 +52,7 @@ export default function AdminLayout() {
           <div className="flex items-center gap-2.5 px-3 pb-2 pt-4">
             <div className="grid h-10 w-10 place-items-center rounded-2xl bg-navy-800 text-white"><img src="/icon.svg" className="h-10 w-10" alt="" /></div>
             <div>
-              <div className="text-[15px] font-extrabold tracking-tight text-on-surf">CITY SIGNAL AI</div>
+              <div className="text-[15px] font-extrabold tracking-tight text-on-surf">보탬</div>
               <div className="text-[11px] text-on-surf-v">에코델타시티 도시행정 AX</div>
             </div>
           </div>

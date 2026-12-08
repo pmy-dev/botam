@@ -275,7 +275,7 @@ export function PolicyPrint() {
       </div>
       <article className="policy-doc mx-auto max-w-[820px] bg-white px-14 py-12 text-[13px] leading-relaxed text-on-surf shadow-sm print:max-w-none print:px-0 print:py-0 print:shadow-none">
         <header className="border-b border-outline-v pb-4">
-          <div className="text-[11px] font-bold tracking-wide text-navy-800">CITY SIGNAL AI · 부산 에코델타시티 · 정책 수요 리포트</div>
+          <div className="text-[11px] font-bold tracking-wide text-navy-800">보탬 · 부산 에코델타시티 · 정책 수요 리포트</div>
           <h1 className="mt-1 text-[24px] font-extrabold leading-tight">{c.headline_full ?? c.headline}</h1>
           <div className="mt-2 flex flex-wrap gap-x-4 text-[11.5px] text-on-surf-v">
             <span>분석 기간 {st["기간"]}</span><span>작성 {fmtDate(r.created_at)}</span><span>작성 모델 {r.llm_model}</span><span>시연용 가상 데이터</span>
@@ -332,7 +332,7 @@ export function PolicyPrint() {
         </table>
 
         <footer className="mt-8 border-t border-outline-v pt-3 text-[11px] text-on-surf-v">
-          이 리포트는 CITY SIGNAL AI가 집계 통계만 근거로 작성한 초안입니다. 개인정보는 포함하지 않으며, 정책·예산 결정 전에 담당 부서 검토가 필요합니다.
+          이 리포트는 보탬 AI가 집계 통계만 근거로 작성한 초안입니다. 개인정보는 포함하지 않으며, 정책·예산 결정 전에 담당 부서 검토가 필요합니다.
         </footer>
       </article>
     </div>

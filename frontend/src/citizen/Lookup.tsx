@@ -25,7 +25,7 @@ export default function Lookup() {
     try { setR(await api.get(`/reports/lookup?receipt_code=${encodeURIComponent(code.trim())}&token=${encodeURIComponent(token.trim())}`)); }
     catch (e) { setR(null); setErr((e as Error).message); }
   }
-  useEffect(() => { if (sp.get("code") && sp.get("token") && sp.get("auto")) lookup(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (sp.get("code") && sp.get("auto")) lookup(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const form = () => { const fd = new FormData(); fd.append("token", token.trim()); return fd; };
   async function cancel() {
@@ -46,7 +46,7 @@ export default function Lookup() {
     <div className="flex-1 space-y-4 px-4 pb-10 pt-5">
       <div className="space-y-2 rounded-[22px] bg-white p-4 ring-1 ring-warm-line">
         <label htmlFor="lk-code" className="label block">접수번호</label>
-        <input id="lk-code" autoComplete="off" value={code} onChange={(e) => setCode(e.target.value)} placeholder="CS-000000-0000" className="w-full rounded-xl bg-warm px-3.5 py-3 font-mono text-[15px] ring-1 ring-warm-line outline-none" />
+        <input id="lk-code" autoComplete="off" value={code} onChange={(e) => setCode(e.target.value)} placeholder="BT-000000-0000" className="w-full rounded-xl bg-warm px-3.5 py-3 font-mono text-[15px] ring-1 ring-warm-line outline-none" />
         <label htmlFor="lk-token" className="label block pt-1">조회용 비밀번호 (6자리)</label>
         <input id="lk-token" autoComplete="off" value={token} onKeyDown={(e) => e.key === "Enter" && lookup()} onChange={(e) => setToken(e.target.value)} placeholder="영문·숫자 6자리" className="w-full rounded-xl bg-warm px-3.5 py-3 font-mono text-[15px] uppercase tracking-widest ring-1 ring-warm-line outline-none" />
         <button onClick={lookup} className="btn-primary !rounded-[22px] !bg-teal mt-2 w-full py-3">조회하기</button>

@@ -18,7 +18,7 @@ const desk = await browser.newContext({ viewport: { width: 1440, height: 900 }, 
 const p = await desk.newPage();
 const errors = [];
 p.on("pageerror", (e) => errors.push(`${p.url()} ${e.message}`));
-await p.request.post(`${BASE}/api/auth/login`, { data: { username: "admin", password: "citysignal2026!" } });
+await p.request.post(`${BASE}/api/auth/login`, { data: { username: "admin", password: "botam2026!" } });
 const api = async (path) => (await p.request.get(`${BASE}/api${path}`)).json();
 
 const counters = {};
@@ -39,7 +39,8 @@ const go = (path) => p.goto(`${BASE}${path}`);
 mkdirSync(`${ROOT}01_시민앱`, { recursive: true });
 const CIT = { "citizen-01-home": "홈", "citizen-01b-stats-reports": "우리 동네 현황 · 접수된 신고", "citizen-01c-stats-resolved": "우리 동네 현황 · 처리 완료", "citizen-01d-stats-issues": "우리 동네 현황 · AI가 찾은 숨은 문제", "citizen-01e-issue-detail": "숨은 문제 상세 · 처리 단계", "citizen-02a-step1-category": "신고 1단계 · 불편 유형", "citizen-02b-step2-location": "신고 2단계 · 위치",
   "citizen-03-similar": "신고 3단계 · 근처 비슷한 신고 안내", "citizen-03b-step4-confirm": "신고 4단계 · 확인·동의", "citizen-04-done": "접수 완료",
-  "citizen-05-lookup": "내 신고 조회 · 처리 단계" };
+  "citizen-05-lookup": "내 신고 조회 · 처리 단계", "citizen-06-reward": "보탬 안내 · 시민 참여 리워드", "citizen-07-join": "선택 회원가입",
+  "citizen-08-me": "나의 보탬 · 점수·배지", "citizen-08b-home-member": "홈 · 회원 로그인 상태" };
 let ci = 0;
 for (const f of readdirSync(SHOTS).filter((f) => f.startsWith("citizen-")).sort()) {
   const key = f.replace(".png", "");
@@ -197,7 +198,7 @@ await browser.close();
 
 // ---------------------------------------------------------------- 목록
 const groups = [...new Set(index.map((x) => x[0]))];
-const md = ["# CITY SIGNAL AI · 포트폴리오 화면", "", `촬영 ${new Date().toLocaleString("ko-KR")} · 1440×900 @2x (시민 앱 390×844 @2x) · 시연용 가상 데이터`, "",
+const md = ["# 보탬 · 포트폴리오 화면", "", `촬영 ${new Date().toLocaleString("ko-KR")} · 1440×900 @2x (시민 앱 390×844 @2x) · 시연용 가상 데이터`, "",
   ...groups.flatMap((g) => [`## ${g.replace(/^\d+_/, "").replace(/_/g, " ")}`, "", "| 파일 | 내용 |", "|---|---|",
     ...index.filter((x) => x[0] === g).map(([d, f, t]) => `| [${f}](${encodeURI(`${d}/${f}`)}) | ${t.replace(/\|/g, "/")} |`), ""])];
 writeFileSync(`${ROOT}README.md`, md.join("\n"), "utf8");

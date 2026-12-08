@@ -8,7 +8,7 @@ const OUT = new URL("../../screenshots/", import.meta.url).pathname.replace(/^\/
 mkdirSync(OUT, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const loginRes = await fetch("http://localhost:8000/api/auth/login", { method: "POST", headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({ username: "admin", password: "citysignal2026!" }) });
+  body: JSON.stringify({ username: "admin", password: "botam2026!" }) });
 const adminCookie = loginRes.headers.getSetCookie().map((c) => c.split(";")[0]).join("; ");
 const api = (p, init = {}) => fetch(`http://localhost:8000/api${p}`, { ...init, headers: { ...(init.headers ?? {}), cookie: adminCookie } }).then((r) => r.json());
 
@@ -83,6 +83,23 @@ await p.goto(`${BASE}/citizen/lookup?code=${code}&token=${token}`);
 await p.getByRole("button", { name: "조회하기" }).click();
 await p.getByText(/^현재 단계 ·/).waitFor();
 await shot(p, "citizen-05-lookup", { full: true });
+
+// 시민 참여 리워드 (선택 회원가입 · 보탬)
+await p.goto(`${BASE}/citizen/reward`);
+await p.getByText("보탬 점수 받는 방법").waitFor();
+await shot(p, "citizen-06-reward", { full: true });
+await p.goto(`${BASE}/citizen/join`);
+await shot(p, "citizen-07-join", { full: true });
+await p.goto(`${BASE}/citizen/login`);
+await p.getByLabel("휴대전화 번호").fill("010-0000-2026");
+await p.getByLabel("비밀번호").fill("citizen2026");
+await p.getByRole("button", { name: "로그인" }).click();
+await p.waitForURL("**/citizen/me");
+await p.getByText("도전 배지").waitFor();
+await shot(p, "citizen-08-me", { full: true });
+await p.goto(`${BASE}/citizen`);
+await p.getByText("나의 보탬").first().waitFor();
+await shot(p, "citizen-08b-home-member");
 await mobile.close();
 
 // ---------------- 관리자 사이트 (PC)
@@ -91,7 +108,7 @@ p = await desk.newPage();
 await p.goto(`${BASE}/admin/login`);
 await shot(p, "admin-00-login");
 await p.getByPlaceholder("아이디").fill("admin");
-await p.getByPlaceholder("비밀번호").fill("citysignal2026!");
+await p.getByPlaceholder("비밀번호").fill("botam2026!");
 await p.getByRole("button", { name: "로그인" }).click();
 await p.waitForURL(`${BASE}/admin`);
 const cookie = (await desk.cookies()).map((c) => `${c.name}=${c.value}`).join("; ");

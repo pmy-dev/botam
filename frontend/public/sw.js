@@ -1,5 +1,5 @@
-// CITY SIGNAL 시민 앱 서비스 워커: 앱 화면을 캐시해 홈 화면 설치·빠른 실행·오프라인 안내를 지원
-const CACHE = "citysignal-v1";
+// 보탬 시민 앱 서비스 워커: 앱 화면을 캐시해 홈 화면 설치·빠른 실행·오프라인 안내를 지원
+const CACHE = "botam-v2";
 const SHELL = ["/citizen", "/icon.svg", "/manifest.webmanifest"];
 
 self.addEventListener("install", (e) => {

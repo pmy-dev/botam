@@ -4,6 +4,7 @@ import { useMapEvents } from "react-leaflet";
 import type { Map as LMap } from "leaflet";
 import { Camera, Crosshair, HeartHandshake, Loader2, MapPin, Search, ShieldCheck, Sparkles, X } from "lucide-react";
 import { api, type Json } from "../lib/api";
+import { useMember } from "./rewardUi";
 import { EDC_CENTER } from "../lib/format";
 import BaseMap from "../components/BaseMap";
 
@@ -29,6 +30,7 @@ export default function NewReport() {
   const nav = useNavigate();
   const init: [number, number] = sp.get("lat") ? [Number(sp.get("lat")), Number(sp.get("lng"))] : EDC_CENTER;
   const [step, setStep] = useState(0);
+  const member = useMember();
   const [pos, setPos] = useState<[number, number]>(init);
   const [address, setAddress] = useState<string>("");
   const [category, setCategory] = useState(sp.get("category") ?? "");
@@ -209,7 +211,13 @@ export default function NewReport() {
               </div>
             ))}
           </div>
-          <section className="rounded-[22px] bg-white p-4 ring-1 ring-warm-line">
+          {member && (
+            <section className="flex items-center gap-3 rounded-[22px] bg-sun-l p-4">
+              <span aria-hidden="true" className="text-[26px] leading-none">{member.tier.icon}</span>
+              <div className="text-[12.5px] leading-relaxed text-[#6b5c3c]"><b className="text-[14px] text-ink">{member.nickname}님 이름으로 접수해요</b><br />담당 부서가 숨은 문제로 확인하거나 처리하면 나의 보탬 점수가 쌓여요. 알림은 가입한 번호로 보내요.</div>
+            </section>
+          )}
+          {member === null && <section className="rounded-[22px] bg-white p-4 ring-1 ring-warm-line">
             <div className="text-[14px] font-extrabold text-ink">🔔 처리 결과를 알려드릴까요? <span className="text-[12px] font-semibold text-mute">(선택)</span></div>
             <input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" autoComplete="tel" aria-label="알림 받을 휴대전화 번호 (선택)" placeholder="휴대전화 번호 (예: 010-1234-5678)"
               className="mt-2 w-full rounded-xl bg-warm px-3.5 py-3 text-[15px] ring-1 ring-warm-line outline-none focus:ring-teal" />
@@ -219,8 +227,8 @@ export default function NewReport() {
                 <span>[선택] 연락처 수집·이용 동의 — 접수·현장 점검·조치 완료 알림 발송 목적. 암호화해 보관하고 처리 완료 1년 후 파기합니다.</span>
               </label>
             )}
-            <input value={hp} onChange={(e) => setHp(e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" name="website" />
-          </section>
+          </section>}
+          <input value={hp} onChange={(e) => setHp(e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" name="website" />
           <label className="flex items-start gap-2.5 rounded-[22px] bg-teal-l p-4">
             <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} aria-required="true" className="mt-0.5 h-5 w-5 accent-teal" />
             <span className="text-[12px] leading-relaxed text-[#2b4a45]">
@@ -228,7 +236,7 @@ export default function NewReport() {
               수집 항목: 신고 위치, 내용, 사진 · 목적: 도시문제 확인·처리 · 보유: 처리 완료 후 1년(이후 자동 파기). 사진 속 얼굴·차량 번호판은 접수 즉시 자동으로 흐리게 처리하고 촬영 위치 등 사진 정보(EXIF)는 삭제합니다(원본 미보관). 자동 인식이 누락될 수 있어 사진은 담당 공무원만 열람하며 외부에 공개하지 않습니다. 내용 속 전화번호 등 개인정보는 AI 분석 전에 가립니다.
             </span>
           </label>
-          <div className="flex items-center gap-1.5 px-1 text-[12px] text-mute"><ShieldCheck size={14} /> 회원가입 없이 접수번호와 비밀번호로 처리 상황을 볼 수 있어요</div>
+          <div className="flex items-center gap-1.5 px-1 text-[12px] text-mute"><ShieldCheck size={14} /> {member ? "접수한 신고는 '나의 보탬' 화면에서 바로 볼 수 있어요" : "회원가입 없이 접수번호와 비밀번호로 처리 상황을 볼 수 있어요"}</div>
         </div>
       )}
 

@@ -26,6 +26,7 @@ class CitizenReport(Base):
     is_synthetic: Mapped[bool] = mapped_column(Boolean, default=False)  # 가상 데이터 표시
     synthetic_label: Mapped[str | None] = mapped_column(String(30))  # 가상 데이터 정답(시나리오 ID), 평가용
     contact_enc: Mapped[str | None] = mapped_column(Text)  # 알림용 연락처 (선택, 암호화 저장)
+    member_id: Mapped[int | None] = mapped_column(ForeignKey("citizen_members.id", ondelete="SET NULL"), index=True)  # 선택 회원
     closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # 처리 완료·취소 시각 (보관기간 기산점)
     purged_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # 보관기간 경과로 개인정보 파기한 시각
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
@@ -282,3 +283,28 @@ class SimulationRun(Base):
     created_by: Mapped[str] = mapped_column(String(50), default="AI")
     note: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), index=True)
+
+
+class CitizenMember(Base):
+    """시민 선택 회원 (가입하지 않아도 신고 가능). 가입하면 보탬 점수·배지가 쌓인다."""
+
+    __tablename__ = "citizen_members"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    nickname: Mapped[str] = mapped_column(String(20), unique=True)
+    phone_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True)  # 로그인 아이디 조회용 (원문 미저장)
+    phone_enc: Mapped[str] = mapped_column(Text)  # 알림 발송용 (암호화)
+    password_hash: Mapped[str] = mapped_column(String(200))
+    notify_agreed: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class CitizenEmpathy(Base):
+    """회원이 누른 '나도 겪었어요' (공감참여 점수 근거)."""
+
+    __tablename__ = "citizen_empathies"
+
+    member_id: Mapped[int] = mapped_column(ForeignKey("citizen_members.id", ondelete="CASCADE"), primary_key=True)
+    report_id: Mapped[int] = mapped_column(ForeignKey("citizen_reports.id", ondelete="CASCADE"), primary_key=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

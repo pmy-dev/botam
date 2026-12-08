@@ -37,5 +37,7 @@ def init_db() -> None:
             "ALTER TABLE citizen_reports ADD COLUMN IF NOT EXISTS contact_enc TEXT",
             "ALTER TABLE citizen_reports ADD COLUMN IF NOT EXISTS closed_at TIMESTAMPTZ",
             "ALTER TABLE citizen_reports ADD COLUMN IF NOT EXISTS purged_at TIMESTAMPTZ",
+            "ALTER TABLE citizen_reports ADD COLUMN IF NOT EXISTS member_id INTEGER REFERENCES citizen_members(id) ON DELETE SET NULL",
+            "CREATE INDEX IF NOT EXISTS ix_citizen_reports_member_id ON citizen_reports (member_id)",
         ):
             conn.execute(text(stmt))

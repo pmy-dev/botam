@@ -50,9 +50,9 @@ def mask_phone(p: str) -> str:
 
 
 TEMPLATES = {
-    "received": "[CITY SIGNAL] 신고가 접수되었습니다. 접수번호 {code}. 처리 상황은 접수번호와 비밀번호로 확인할 수 있습니다.",
-    "in_progress": "[CITY SIGNAL] 신고({code})에 대해 {dept}에서 현장 점검을 시작했습니다.",
-    "resolved": "[CITY SIGNAL] 신고({code}) 처리가 완료되었습니다. {reply}",
+    "received": "[보탬] 신고가 접수되었습니다. 접수번호 {code}. 처리 상황은 접수번호와 비밀번호로 확인할 수 있습니다.",
+    "in_progress": "[보탬] 신고({code})에 대해 {dept}에서 현장 점검을 시작했습니다.",
+    "resolved": "[보탬] 신고({code}) 처리가 완료되었습니다. {reply}",
 }
 
 

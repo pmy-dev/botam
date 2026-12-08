@@ -26,7 +26,7 @@ export default function Login() {
         <div className="absolute -right-24 -top-24 h-96 w-96 rounded-full bg-signal-400/10 blur-3xl" />
         <div className="flex items-center gap-3">
           <img src="/icon.svg" className="h-11 w-11" alt="" />
-          <div><div className="text-lg font-extrabold">CITY SIGNAL AI</div><div className="text-xs text-navy-100/70">에코델타시티 도시행정 AX</div></div>
+          <div><div className="text-lg font-extrabold">보탬</div><div className="text-xs text-navy-100/70">에코델타시티 도시행정 AX</div></div>
         </div>
         <div>
           <h1 className="text-[34px] font-extrabold leading-tight tracking-tight">흩어진 시민 신고에서<br />도시문제의 신호를 먼저 찾습니다</h1>

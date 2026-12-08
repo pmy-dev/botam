@@ -54,7 +54,7 @@ export default function Busan() {
               </BarChart>
             </ResponsiveContainer>
           </div>
-          <div className="text-[11px] text-slate-500"><span className="mr-1 inline-block h-2 w-2 rounded-sm bg-red-600" />CITY SIGNAL AI 분석 대상 분야</div>
+          <div className="text-[11px] text-slate-500"><span className="mr-1 inline-block h-2 w-2 rounded-sm bg-red-600" />보탬 AI 분석 대상 분야</div>
         </Section>
         <Section title={`국민신문고 처리기간 분포 (${d.latest})`} icon={<Clock size={16} className="text-amber-600" />}>
           <div className="h-64">
@@ -83,7 +83,7 @@ export default function Busan() {
             ))}
           </div>
           <div className="mt-3 rounded-xl bg-surf-1 p-3 text-[12px] leading-relaxed text-slate-600">
-            민원이 전화·온라인·방문 등 여러 경로로 <b>흩어져</b> 접수됩니다. 같은 문제의 신고가 서로 다른 경로로 들어오면 연관성을 알아차리기 어렵습니다 — CITY SIGNAL AI가 해결하려는 문제입니다.
+            민원이 전화·온라인·방문 등 여러 경로로 <b>흩어져</b> 접수됩니다. 같은 문제의 신고가 서로 다른 경로로 들어오면 연관성을 알아차리기 어렵습니다 — 보탬이 해결하려는 문제입니다.
           </div>
         </Section>
       </div>

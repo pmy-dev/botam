@@ -123,7 +123,7 @@ def main(analyze: bool = True):
         else:
             status = "reviewing"
         reports.append(CitizenReport(
-            receipt_code=f"CS-{occurred:%y%m%d}-{i:04d}",
+            receipt_code=f"BT-{occurred:%y%m%d}-{i:04d}",
             lookup_token_hash=hashlib.sha256(b"DEMO00").hexdigest(),
             category=it["category"], title=it["title"], description=it["description"],
             location=f"SRID=4326;POINT({it['lng']} {it['lat']})", address=it.get("address"),

@@ -27,13 +27,17 @@ import Done from "./citizen/Done";
 import Lookup from "./citizen/Lookup";
 import CitizenStats from "./citizen/Stats";
 import CitizenIssue from "./citizen/Issue";
+import CitizenJoin from "./citizen/Join";
+import CitizenLogin from "./citizen/Login";
+import CitizenMe from "./citizen/Me";
+import CitizenReward from "./citizen/Reward";
 
 function Landing() {
   return (
     <div className="grid min-h-full place-items-center bg-navy-900 p-8 text-white">
       <div className="text-center">
         <img src="/icon.svg" className="mx-auto h-16 w-16" alt="" />
-        <h1 className="mt-4 text-3xl font-extrabold tracking-tight">CITY SIGNAL AI</h1>
+        <h1 className="mt-4 text-3xl font-extrabold tracking-tight">보탬</h1>
         <p className="mt-2 text-navy-100">시민 신고 연결 분석 기반 잠재 도시문제 조기발견 서비스</p>
         <div className="mt-8 flex justify-center gap-3">
           <Link to="/citizen" className="btn bg-signal-400 text-navy-900">시민 신고 앱</Link>
@@ -83,6 +87,10 @@ export default function App() {
         <Route path="lookup" element={<Lookup />} />
         <Route path="stats/:tab?" element={<CitizenStats />} />
         <Route path="issues/:id" element={<CitizenIssue />} />
+        <Route path="join" element={<CitizenJoin />} />
+        <Route path="login" element={<CitizenLogin />} />
+        <Route path="me" element={<CitizenMe />} />
+        <Route path="reward" element={<CitizenReward />} />
       </Route>
       <Route path="*" element={<Navigate to="/" />} />
     </Routes>

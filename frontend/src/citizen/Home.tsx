@@ -2,10 +2,12 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ChevronRight, Download, ShieldCheck } from "lucide-react";
 import { api, type Json } from "../lib/api";
+import { NextBar, useMember } from "./rewardUi";
 
 /** 시민 홈 (시안 D · 친근한 공공) */
 export default function CitizenHome() {
   const [s, setS] = useState<Json>(null);
+  const member = useMember();
   const [installEvt, setInstallEvt] = useState<Json>(null);
   const [installed, setInstalled] = useState(window.matchMedia?.("(display-mode: standalone)").matches);
   useEffect(() => {
@@ -20,17 +22,19 @@ export default function CitizenHome() {
     <div className="flex-1 px-5 pb-10 pt-6">
       <div className="flex items-center gap-2">
         <img src="/icon.svg" className="h-9 w-9 rounded-xl" alt="" />
-        <b className="text-[15px] text-ink">시티시그널</b>
+        <b className="text-[15px] text-ink">보탬</b>
         <span className="ml-auto rounded-full bg-white px-3 py-1 text-[12px] font-bold text-mute ring-1 ring-warm-line">에코델타시티</span>
+        {member === null && <Link to="/citizen/login" className="rounded-full bg-teal px-3 py-1 text-[12px] font-extrabold text-white">로그인</Link>}
+        {member && <Link to="/citizen/me" aria-label={`나의 보탬 ${member.score}점, ${member.tier.name}`} className="rounded-full bg-sun-l px-3 py-1 text-[12px] font-extrabold text-[#7a5200]"><span aria-hidden="true">{member.tier.icon}</span> {member.score}점</Link>}
       </div>
-      <div className="mt-6 text-[14px] text-mute">에코델타시티 주민님</div>
+      <div className="mt-6 text-[14px] text-mute">{member ? `${member.nickname}님` : "에코델타시티 주민님"}</div>
       <h1 className="mt-1 text-[28px] font-extrabold leading-tight text-ink">불편한 곳이<br />있으셨나요? <span aria-hidden="true">🙋</span></h1>
 
       <div className="relative mt-5 overflow-hidden rounded-[28px] bg-teal p-6 text-white">
         <div aria-hidden="true" className="absolute -bottom-12 -right-10 h-40 w-40 rounded-full bg-sun/90" />
         <div aria-hidden="true" className="absolute -top-6 right-16 h-16 w-16 rounded-full bg-white/20" />
         <div className="relative text-[16px] font-extrabold">사진 한 장, 위치 한 번이면 끝!</div>
-        <div className="relative mt-1 text-[13px]">회원가입 없이 1분이면 신고할 수 있어요</div>
+        <div className="relative mt-1 text-[13px]">{member ? "확인되고 처리되면 나의 보탬이 쌓여요" : "회원가입 없이 1분이면 신고할 수 있어요"}</div>
         <Link to="/citizen/new" className="relative mt-5 flex h-16 items-center justify-center gap-2 rounded-[22px] bg-white text-[18px] font-extrabold text-teal-d shadow-lg"><span aria-hidden="true" className="relative -top-[4px] text-[30px] leading-none">📷</span> 지금 신고하기</Link>
       </div>
 
@@ -42,6 +46,26 @@ export default function CitizenHome() {
           <div aria-hidden="true" className="text-[26px]">🤝</div><div className="mt-1 font-extrabold text-ink">나도 겪었어요</div><div className="text-[12px] text-mute">근처 같은 불편에 힘 보태기</div>
         </Link>
       </div>
+
+      {member && (
+        <Link to="/citizen/me" className="mt-3 block rounded-[22px] bg-white p-4 ring-1 ring-warm-line">
+          <div className="flex items-center gap-2">
+            <h2 className="font-extrabold text-ink"><span aria-hidden="true">🙌</span> 나의 보탬</h2>
+            <b className="ml-auto text-[20px] text-teal-d">{member.score}점</b>
+            <ChevronRight size={16} aria-hidden="true" className="text-mute" />
+          </div>
+          <div className="mt-1.5 text-[12px] text-mute">신고참여 <b className="text-ink">{member.breakdown.report}점</b> · 공감참여 <b className="text-ink">{member.breakdown.empathy}점</b> · 활동기여 <b className="text-ink">{member.breakdown.contribution}점</b></div>
+          <NextBar tier={member.tier} className="mt-2" />
+          <div className="mt-2 text-[12.5px] text-mute"><b className="text-ink">{member.tier.icon} {member.tier.name}</b>{member.tier.next && <> · 다음 배지까지 <b className="text-coral">{member.tier.next.remaining}점</b></>}</div>
+        </Link>
+      )}
+      {member === null && (
+        <Link to="/citizen/reward" className="mt-3 flex items-center gap-3 rounded-[22px] bg-sun-l p-4">
+          <span aria-hidden="true" className="text-[28px] leading-none">🙌</span>
+          <div className="min-w-0 flex-1"><div className="text-[14.5px] font-extrabold text-ink">동네에 보탠 만큼 '나의 보탬'이 쌓여요</div><div className="text-[12px] text-[#6b5c3c]">가입하면 보탬 배지와 혜택 · 가입 없이도 신고는 그대로</div></div>
+          <ChevronRight size={18} aria-hidden="true" className="text-[#7a5200]" />
+        </Link>
+      )}
 
       {s && (
         <div className="mt-3 rounded-[22px] bg-white p-4 ring-1 ring-warm-line">

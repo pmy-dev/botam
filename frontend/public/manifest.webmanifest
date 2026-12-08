@@ -1,6 +1,6 @@
 {
-  "name": "CITY SIGNAL 시민 신고",
-  "short_name": "시티시그널",
+  "name": "보탬 시민 신고",
+  "short_name": "보탬",
   "start_url": "/citizen",
   "display": "standalone",
   "background_color": "#ffffff",

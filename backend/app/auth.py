@@ -86,7 +86,7 @@ def require_admin(user: AdminUser = Depends(current_user)) -> AdminUser:
     return user
 
 
-DEMO_PASSWORD = "citysignal2026!"
+DEMO_PASSWORD = "botam2026!"
 
 
 def seed_users(db: Session) -> None:

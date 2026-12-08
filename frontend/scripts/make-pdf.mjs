@@ -4,17 +4,19 @@ import { chromium } from "playwright-core";
 import { readFileSync, writeFileSync } from "node:fs";
 
 const DIR = "C:/python/signal/screenshots/";
-const OUT = `${DIR}CITY_SIGNAL_AI_화면설계_시제품.pdf`;
+const OUT = `${DIR}보탬_화면설계_시제품.pdf`;
 const img = (f) => `data:image/png;base64,${readFileSync(DIR + f).toString("base64")}`;
 
 const citizen = [
-  ["citizen-01-home.png", "① 첫 화면", "회원가입·앱 설치 없이 신고. 우리 동네 신고 현황(숫자를 누르면 유형별·처리 단계·숨은 문제 상세)과 처리 흐름 안내"],
+  ["citizen-01-home.png", "① 첫 화면", "회원가입·앱 설치 없이 신고(선택 가입 시 '나의 보탬' 점수 적립). 우리 동네 신고 현황(숫자를 누르면 유형별·처리 단계·숨은 문제 상세)과 처리 흐름 안내"],
   ["citizen-02a-step1-category.png", "② 신고 1단계 · 불편 유형", "전문 용어 대신 '물이 고여요'처럼 쉬운 말과 큰 그림 버튼. 잘 모르면 AI가 알맞게 분류"],
   ["citizen-02b-step2-location.png", "③ 신고 2단계 · 위치 확인", "'여기가 맞나요?' 지도 핀으로 위치 확인, 주소 자동 표시. QR로 열면 위치 자동 입력"],
   ["citizen-03-similar.png", "④ 신고 3단계 · 내용과 비슷한 신고", "작성 중 AI가 근처의 같은 문제 신고를 찾아 '나도 겪었어요'로 합류 유도 → 중복 신고 감소"],
   ["citizen-03b-step4-confirm.png", "⑤ 신고 4단계 · 확인과 동의", "입력 내용 요약 확인, 처리 결과 알림(선택·암호화 저장), 개인정보 동의와 사진 자동 가림 안내"],
   ["citizen-04-done.png", "⑥ 접수 완료", "접수번호와 조회용 비밀번호 발급 (비밀번호는 해시로만 저장)"],
   ["citizen-05-lookup.png", "⑦ 처리 상태 조회", "처리 단계, 함께 묶인 신고 안내, 담당 부서 회신, 알림 내역. 현장 점검 전 신고 취소·사진 보완 가능"],
+  ["citizen-06-reward.png", "⑦-2 시민 참여 리워드 '나의 보탬' 안내", "신고 건수보다 담당 부서가 확인(+10점)·처리(+10점)한 신고에 점수를 더 줌(활동기여). 신고참여(접수 +3·사진 +2)·공감참여(+1)는 합쳐 하루 10점 상한으로 도배 방지. 점수별 보탬 배지 5단계(새싹 이웃~명예 시민)와 혜택, 도전 배지 6종, 배지별 회원 수만 공개(닉네임·순위 비공개)"],
+  ["citizen-08-me.png", "⑦-3 나의 보탬 (선택 회원)", "선택 회원가입(휴대전화 암호화·비밀번호 단방향 해시) 후 나의 보탬 점수와 신고참여·공감참여·활동기여 점수, 다음 배지까지 남은 점수·배지 혜택, 도전 배지 진행도, 보탬 기록, 접수번호 없이 모아 보는 내 신고. 탈퇴 시 회원 정보 즉시 삭제, 신고는 계정과 분리해 보존"],
 ];
 const admin = [
   ["admin-00-login.png", "⑧ 관리자 로그인", "관리자·담당자 전용 로그인. 비밀번호는 PBKDF2 해시로 저장, 서명된 세션 쿠키(HttpOnly, 8시간). 관리자는 이상징후 판단·병합·분리·업무 생성, 담당자는 조회와 배정 업무 처리 (역할 기반 권한)"],
@@ -60,6 +62,8 @@ h2 { font-size: 15pt; margin: 0 0 2mm; color: #0f3d5c; }
 .row { display: flex; gap: 5mm; flex: 1; min-height: 0; }
 .cell { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 .cell img { width: 100%; object-fit: contain; object-position: top; border: 0.3mm solid #cbd5e1; border-radius: 2mm; }
+.shot { flex: 1; min-height: 0; overflow: hidden; border: 0.3mm solid #cbd5e1; border-radius: 2mm; }
+.shot img { width: 100%; height: auto; display: block; border: 0; border-radius: 0; }
 .cap { margin-top: 2mm; font-size: 9pt; color: #334155; line-height: 1.45; }
 .cap b { color: #0f3d5c; font-size: 10.5pt; }
 .full img { max-height: 150mm; width: auto; max-width: 100%; align-self: center; }
@@ -75,7 +79,7 @@ let html = `<!doctype html><meta charset="utf-8"><style>${css}</style>`;
 
 html += `<div class="page cover">
   <div class="badge">2026 국가시범도시 AI 아이디어·기술 공모전 · Track 02</div>
-  <h1>CITY SIGNAL AI</h1>
+  <h1>보탬</h1>
   <div class="sub" style="font-size:14pt">시민 신고 연결 분석 기반 잠재 도시문제 조기발견 서비스 — 시제품 화면</div>
   <ul>
     <li>시민 신고 웹앱(PWA): 모바일 브라우저에서 바로 신고, 비슷한 신고 안내, 처리 상태 조회</li>
@@ -86,9 +90,10 @@ html += `<div class="page cover">
   <div class="sub" style="margin-top:4mm">※ 화면의 신고·시설물 데이터는 시연용 가상 데이터이며 실제 발생 사실을 의미하지 않습니다. 기상 정보는 실제 기상청 API 연동 값입니다.</div>
 </div>`;
 
-// 시민 앱: 1페이지 5장
-html += `<div class="page"><h2>시민 신고 웹앱 (모바일)</h2><div class="row">${citizen
-  .map(([f, t, d]) => `<div class="cell"><img src="${img(f)}">${cap(t, d)}</div>`).join("")}</div></div>`;
+// 시민 앱: 신고 흐름 5장 + 조회·리워드 4장 (2쪽)
+for (const [i, part] of [citizen.slice(0, 5), citizen.slice(5)].entries())
+  html += `<div class="page"><h2>시민 신고 웹앱 (모바일)${i ? " — 조회·시민 참여 리워드" : ""}</h2><div class="row">${part
+    .map(([f, t, d]) => `<div class="cell"><div class="shot"><img src="${img(f)}"></div>${cap(t, d)}</div>`).join("")}</div></div>`;
 
 // PNG 크기 (IHDR)
 const dims = (f) => { const b = readFileSync(DIR + f); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };

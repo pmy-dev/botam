@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from .auth import current_user, seed_users
 from .config import settings
 from .db import SessionLocal, init_db
-from .routers import admin, auth_routes, automation, busan, geo, ops, public, reports, security
+from .routers import admin, auth_routes, automation, busan, geo, members, ops, public, reports, security
 from .services import automation as automation_svc
 from .services import retention
 
@@ -41,7 +41,7 @@ async def lifespan(app: FastAPI):
         t.cancel()
 
 
-app = FastAPI(title="CITY SIGNAL AI", lifespan=lifespan)
+app = FastAPI(title="보탬", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173"],
@@ -54,6 +54,7 @@ app.add_middleware(
 app.include_router(reports.router)
 app.include_router(geo.router)
 app.include_router(public.router)
+app.include_router(members.router)
 app.include_router(auth_routes.router)
 
 # 관리자용 (로그인 필요)

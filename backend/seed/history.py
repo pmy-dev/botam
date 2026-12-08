@@ -190,3 +190,5 @@ if __name__ == "__main__":
     demo_ops(db)
     n = db.scalar(text("SELECT count(*) FROM analysis_events"))
     print("이력 이벤트:", n)
+    from seed import members as seed_members
+    seed_members.run(db)  # 시연용 시민 회원·보탬 점수
