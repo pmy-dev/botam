@@ -1,0 +1,12 @@
+<section class="page"><header class="rhead"><span>보탬 · 잠재 도시문제 조기발견 AI 서비스</span><span>Ⅲ. ARCHITECTURE</span></header>
+<div class="page-body">
+<div class="section-heading"><div class="kicker">Ⅲ / 3-2 계속 · 구성 요소</div><h2>무엇을 새로 만들고<br/>무엇과 연결하는가.</h2></div>
+<div class="evidence-row wide"><span class="num">01</span><strong>시민 접점</strong><span>시민 신고 웹앱(신규, 설치형 PWA), 스마트폴·단지 게시판 QR(기존 시설 활용, 위치 자동 입력), 국민신문고·120 등 기존 민원 채널(기존, 실증 시 연계)</span></div>
+<div class="evidence-row wide"><span class="num">02</span><strong>AI 분석 서버 (신규)</strong><span>개인정보 보호(사진 가림·마스킹), 신고 구조화(LLM), 임베딩 유사도 검색, 신고 쌍 연관 판단, 그룹화·위험도·권고 생성, 관리자 판단 이력 관리</span></div>
+<div class="evidence-row wide"><span class="num">03</span><strong>시뮬레이션·자율 운용 (신규)</strong><span>재난·교통 시나리오 엔진(이상징후·신고·시설물 레이어 중첩), 30분 주기 규칙 점검, 업무 초안 생성·승인 관리</span></div>
+<div class="evidence-row wide"><span class="num">04</span><strong>데이터 저장 (신규)</strong><span>PostgreSQL + PostGIS(공간) + pgvector(벡터), 가림 처리된 사진 저장소, 연락처 암호화 저장</span></div>
+<div class="evidence-row wide"><span class="num">05</span><strong>외부 데이터 (기존, API 연계)</strong><span>기상청 단기예보, 부산시 민원 통계 4종, VWorld 지도·주소, 시설물 대장(빗물받이·맨홀 등, 실증 시)</span></div>
+<div class="evidence-row wide"><span class="num">06</span><strong>관리자 대시보드 (신규)</strong><span>통합현황(오늘 할 일), 지도관제, 신고관리, AI 분석결과, 이상징후·위험도·대응권고, AI 자율 운용, 업무처리, 분석이력, 디지털트윈 시뮬레이션(결과 기록·적중률), 정책 수요 리포트(보고서 PDF), 성과지표(5-1 지표 7종 실측), 연계·보안</span></div>
+<div class="evidence-row wide"><span class="num">07</span><strong>도시 인프라 연계 (기존, API)</strong><span>디지털도시 플랫폼·디지털트윈(이상징후·시뮬레이션 결과 GeoJSON), 메신저 경보(웹훅), 문자·알림톡(실증 시)</span></div>
+</div>
+<footer class="rfoot"><span>보탬 기술·적용계획서</span><span class="pno"></span></footer></section>

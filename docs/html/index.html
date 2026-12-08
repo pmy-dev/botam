@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- 보탬 으로 교체 -->
+    <title>보탬 제안서</title>
+    <link rel="icon" href="data:,">
+    <!-- fonts/PretendardVariable.woff2를 styles.css의 @font-face로 로컬 로딩 -->
+    <link rel="preload" href="fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <!-- ===== SVG 아이콘 스프라이트 (모든 페이지 공용 · <use href="#ic-..."> 로 참조) ===== -->
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="ic-target" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <circle cx="12" cy="12" r="5" />
+        <circle cx="12" cy="12" r="1.4" />
+      </symbol>
+      <symbol id="ic-user" viewBox="0 0 24 24">
+        <circle cx="12" cy="8" r="4" />
+        <path d="M4 21c0-4.4 4-6.5 8-6.5s8 2.1 8 6.5" />
+      </symbol>
+      <symbol id="ic-gear" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="3.2" />
+        <path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.2 5.2l2.1 2.1M16.7 16.7l2.1 2.1M18.8 5.2l-2.1 2.1M7.3 16.7l-2.1 2.1" />
+      </symbol>
+      <symbol id="ic-ai" viewBox="0 0 24 24">
+        <rect x="6" y="6" width="12" height="12" rx="2.5" />
+        <circle cx="12" cy="12" r="2" />
+        <path d="M9 1.5v3M15 1.5v3M9 19.5v3M15 19.5v3M1.5 9h3M1.5 15h3M19.5 9h3M19.5 15h3" />
+      </symbol>
+      <symbol id="ic-tag" viewBox="0 0 24 24">
+        <path d="M3 11.5V4a1 1 0 0 1 1-1h7.5L21 12.5 12.5 21z" />
+        <circle cx="7.5" cy="7.5" r="1.3" />
+      </symbol>
+      <symbol id="ic-mobile" viewBox="0 0 24 24">
+        <rect x="7" y="2" width="10" height="20" rx="2.5" />
+        <line x1="11" y1="18.5" x2="13" y2="18.5" />
+      </symbol>
+      <symbol id="ic-console" viewBox="0 0 24 24">
+        <rect x="3" y="4" width="18" height="14" rx="2" />
+        <line x1="3" y1="9" x2="21" y2="9" />
+        <line x1="8" y1="21" x2="16" y2="21" />
+        <line x1="12" y1="18" x2="12" y2="21" />
+      </symbol>
+      <symbol id="ic-link" viewBox="0 0 24 24">
+        <path d="M9 15l6-6" />
+        <path d="M11 6.5l1-1a4 4 0 0 1 5.7 5.7l-1 1" />
+        <path d="M13 17.5l-1 1a4 4 0 0 1-5.7-5.7l1-1" />
+      </symbol>
+      <symbol id="ic-db" viewBox="0 0 24 24">
+        <ellipse cx="12" cy="5" rx="8" ry="3" />
+        <path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5" />
+        <path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3" />
+      </symbol>
+      <symbol id="ic-doc" viewBox="0 0 24 24">
+        <path d="M6 2h8l4 4v16H6z" />
+        <path d="M14 2v4h4" />
+        <line x1="9" y1="13" x2="15" y2="13" />
+        <line x1="9" y1="17" x2="15" y2="17" />
+      </symbol>
+      <symbol id="ic-shield" viewBox="0 0 24 24">
+        <path d="M12 2l8 3v6c0 5-3.5 8.2-8 11-4.5-2.8-8-6-8-11V5z" />
+      </symbol>
+      <symbol id="ic-chart" viewBox="0 0 24 24">
+        <line x1="3" y1="21" x2="21" y2="21" />
+        <rect x="5" y="12" width="3" height="7" />
+        <rect x="10.5" y="8" width="3" height="11" />
+        <rect x="16" y="4" width="3" height="15" />
+      </symbol>
+      <symbol id="ic-calendar" viewBox="0 0 24 24">
+        <rect x="3" y="4" width="18" height="17" rx="2" />
+        <line x1="3" y1="9" x2="21" y2="9" />
+        <line x1="8" y1="2" x2="8" y2="6" />
+        <line x1="16" y1="2" x2="16" y2="6" />
+      </symbol>
+      <symbol id="ic-news" viewBox="0 0 24 24">
+        <path d="M4 5h13v14H4z" />
+        <path d="M17 8h3v9a2 2 0 0 1-2 2H4" />
+        <line x1="7" y1="9" x2="14" y2="9" />
+        <line x1="7" y1="13" x2="11" y2="13" />
+      </symbol>
+      <symbol id="ic-server" viewBox="0 0 24 24">
+        <rect x="3" y="4" width="18" height="7" rx="1.5" />
+        <rect x="3" y="14" width="18" height="6" rx="1.5" />
+        <line x1="7" y1="7.5" x2="7.01" y2="7.5" />
+        <line x1="7" y1="17" x2="7.01" y2="17" />
+      </symbol>
+      <symbol id="ic-check" viewBox="0 0 24 24">
+        <path d="M20 6L9 17l-5-5" />
+      </symbol>
+      <symbol id="ic-image" viewBox="0 0 24 24">
+        <rect x="3" y="3" width="18" height="18" rx="2" />
+        <circle cx="8.5" cy="8.5" r="1.6" />
+        <path d="M21 15l-5-5L5 21" />
+      </symbol>
+    </svg>
+
+    <!-- 페이지가 여기에 동적으로 주입됩니다 (pages/*.html) -->
+    <div id="proposal"></div>
+
+    <script>
+      // 페이지 순서 — 추가/삭제/순서변경은 이 배열만 수정하세요.
+      // pages/page-NN.html 은 각각 하나의 <section class="page">…</section> 조각입니다.
+      const PAGES = [
+        "pages/page-01.html",
+        "pages/page-02.html",
+        "pages/page-03.html",
+        "pages/page-04.html",
+        "pages/page-05.html",
+        "pages/page-06.html",
+        "pages/page-07.html",
+        "pages/page-08.html",
+        "pages/page-09.html",
+        "pages/page-10.html",
+        "pages/page-11.html",
+        "pages/page-12.html",
+        "pages/page-13.html",
+        "pages/page-14.html",
+        "pages/page-15.html",
+        "pages/page-16.html",
+        "pages/page-17.html",
+        "pages/page-18.html",
+        "pages/page-19.html",
+        "pages/page-20.html",
+        "pages/page-21.html",
+        "pages/page-22.html",
+        "pages/page-23.html",
+        "pages/page-24.html",
+        "pages/page-25.html",
+        "pages/page-26.html",
+      ];
+      const mount = document.getElementById("proposal");
+
+      // ── A4(297mm) 자동 분할 유틸 ──
+      const A4H = (297 * 96) / 25.4; // A4 세로 = 1122.5px
+      function bodyBudget(page) {
+        const cs = getComputedStyle(page);
+        const rh = page.querySelector(".rhead"),
+          rf = page.querySelector(".rfoot");
+        return (
+          A4H -
+          parseFloat(cs.paddingTop) -
+          parseFloat(cs.paddingBottom) -
+          (rh ? rh.offsetHeight : 0) -
+          (rf ? rf.offsetHeight : 0) -
+          8
+        );
+      }
+      function makeContinuation(src) {
+        const cont = document.createElement("section");
+        cont.className = "page";
+        const rhead = src.querySelector(".rhead");
+        if (rhead) cont.appendChild(rhead.cloneNode(true)); // 러닝헤더(섹션맥락) 유지
+        const body = document.createElement("div");
+        body.className = "page-body";
+        cont.appendChild(body);
+        const rfoot = src.querySelector(".rfoot");
+        if (rfoot) {
+          const rf = rfoot.cloneNode(true);
+          const pno = rf.querySelector(".pno");
+          if (pno) pno.textContent = ""; // 번호는 이후 자동부여
+          cont.appendChild(rf);
+        }
+        return cont;
+      }
+      // A4를 넘치는 .page를 블록 단위로 다음 페이지에 이월. 넘침이 0이 될
+      // 때까지 전체를 반복 재스캔(고정점) → 3분할 이상도 자동 처리.
+      function autopaginate() {
+        let changed = true,
+          guard = 0;
+        while (changed && guard++ < 500) {
+          changed = false;
+          const pages = Array.from(document.querySelectorAll("#proposal .page"));
+          for (const cur of pages) {
+            if (cur.offsetHeight <= A4H + 4) continue; // A4 이내 → 통과
+            const body = cur.querySelector(".page-body");
+            if (!body) continue;
+            const kids = Array.from(body.children);
+            if (kids.length <= 1) continue; // 단일 블록은 더 못 쪼갬
+            const budget = bodyBudget(cur);
+            const top = body.getBoundingClientRect().top;
+            let cut = kids.findIndex(
+              (k) => k.getBoundingClientRect().bottom - top > budget
+            );
+            // 블록 bottom으로 안 잡히는 마진성 미세초과 → 마지막 블록만 이월
+            if (cut <= 0) cut = kids.length - 1;
+            const cont = makeContinuation(cur);
+            const cbody = cont.querySelector(".page-body");
+            kids.slice(cut).forEach((n) => cbody.appendChild(n));
+            const first = cbody.firstElementChild;
+            if (first) first.style.marginTop = "0"; // 이월 첫 블록 상단여백 제거
+            cur.after(cont);
+            changed = true; // 이월 페이지가 또 넘칠 수 있으니 전체 재스캔
+          }
+        }
+      }
+
+      // 페이지 바로가기 위젯 (우측하단 · 숫자 입력 후 Enter → 해당 페이지 · 인쇄 시 숨김)
+      function buildNavigator() {
+        const pages = Array.from(document.querySelectorAll("#proposal .page"));
+        if (pages.length < 2) return;
+        pages.forEach((p, i) => (p.id = "pg-" + (i + 1)));
+        const total = pages.length;
+
+        const st = document.createElement("style");
+        st.textContent =
+          ".navw-go{position:fixed;right:20px;bottom:20px;z-index:99999;display:flex;align-items:center;gap:7px;background:var(--navy,#0f2350);color:#fff;padding:8px 12px;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.28);font-family:Pretendard,sans-serif;font-size:14px}" +
+          ".navw-go input{width:48px;padding:5px 6px;border:none;border-radius:6px;font-size:13px;text-align:center;color:#111827}" +
+          ".navw-go span{opacity:.85;white-space:nowrap}" +
+          "@media print{.navw-go{display:none!important}}";
+        document.head.appendChild(st);
+
+        const box = document.createElement("div");
+        box.className = "navw-go";
+        box.innerHTML =
+          '<span>이동</span><input type="number" min="1" max="' +
+          total +
+          '" placeholder="쪽" aria-label="페이지 번호 입력 후 Enter"><span>/ ' +
+          total +
+          "</span>";
+        document.body.appendChild(box);
+
+        const inp = box.querySelector("input");
+        inp.addEventListener("keydown", (e) => {
+          if (e.key !== "Enter") return;
+          let n = parseInt(inp.value);
+          if (!n) return;
+          n = Math.max(1, Math.min(total, n));
+          const el = document.getElementById("pg-" + n);
+          if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      }
+
+      (async () => {
+        try {
+          const parts = await Promise.all(
+            PAGES.map(async (p) => {
+              const res = await fetch(p, { cache: "no-store" });
+              if (!res.ok) throw new Error(p + " → HTTP " + res.status);
+              return await res.text();
+            })
+          );
+          mount.innerHTML = parts.join("\n");
+          // ① 원본 소스 파일명을 각 .page에 기록(목차 번호 역참조용) — 분할 전에!
+          Array.from(mount.children).forEach((sec, i) => {
+            if (sec.classList && sec.classList.contains("page"))
+              sec.dataset.src = PAGES[i]
+                .replace(/^pages\//, "")
+                .replace(/\.html$/, "");
+          });
+          // ② 웹폰트(Pretendard) 로딩 완료 후 측정 — 폰트 스왑에 따른 오분할 방지
+          if (document.fonts && document.fonts.ready) {
+            try {
+              await document.fonts.ready;
+            } catch (e) {}
+          }
+          // ③ A4 넘침 페이지 자동 분할(다음 페이지 자동 추가)
+          autopaginate();
+          // ④ 페이지 번호 자동 부여 (분할 후 최종 DOM 순서 기준 · 표지=1)
+          const finalPages = Array.from(
+            document.querySelectorAll("#proposal .page")
+          );
+          finalPages.forEach((pg, i) => {
+            const pno = pg.querySelector(".rfoot .pno");
+            if (pno) pno.textContent = String(i + 1).padStart(2, "0");
+          });
+          // ⑤ 목차 페이지번호 자동 정렬 = 참조 원본이 최종 안착한 페이지 번호
+          //    (목차 조각의 .tp/.sp 에 data-ref="page-NN" 지정 시 동작)
+          document.querySelectorAll("[data-ref]").forEach((el) => {
+            const idx = finalPages.findIndex(
+              (p) => p.dataset.src === el.getAttribute("data-ref")
+            );
+            if (idx >= 0) el.textContent = String(idx + 1).padStart(2, "0");
+          });
+          // 페이지 바로가기 위젯 생성
+          buildNavigator();
+        } catch (e) {
+          mount.innerHTML =
+            '<div style="max-width:600px;margin:80px auto;padding:24px 28px;' +
+            "border:1px solid #fed7aa;background:#fff7ed;border-radius:10px;" +
+            'font-family:sans-serif;color:#92400e;line-height:1.7">' +
+            "<b>페이지를 불러오지 못했습니다.</b><br>" +
+            "index.html을 <u>파일 더블클릭(file://)</u>이 아니라 " +
+            "<b>로컬 HTTP 서버</b>로 열어주세요.<br><br>" +
+            "이 폴더에서: <code>python -m http.server</code><br>" +
+            "브라우저: <code>http://localhost:8000/</code><br><br>" +
+            '<small style="color:#b45309">' + e.message + "</small></div>";
+        }
+      })();
+    </script>
+  </body>
+</html>

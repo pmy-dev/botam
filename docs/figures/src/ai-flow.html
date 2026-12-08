@@ -37,32 +37,32 @@
 </head>
 <body>
   <h1>AI 연관 분석 흐름 — 흩어진 신고가 '이상징후'가 되기까지</h1>
-  <div class="sub">규칙으로 후보를 좁히고, AI가 원인 관계를 판단하며, 사람이 최종 결정합니다. 숫자는 시제품 가상 데이터(에코델타시티 범위 신고 237건) 처리 결과입니다.</div>
+  <div class="sub">규칙으로 후보를 좁히고, AI가 원인 관계를 판단하며, 사람이 최종 결정합니다. 숫자는 시제품 가상 데이터(에코델타시티 범위 신고 236건) 처리 결과입니다.</div>
 
   <div class="flow">
     <div class="stage"><div class="card">
       <div class="k">STEP 1 · 접수</div><div class="t">시민 신고</div>
-      <div class="big">237<small>건</small></div><div class="cap">가능한 신고 쌍 27,966개</div>
+      <div class="big">236<small>건</small></div><div class="cap">가능한 신고 쌍 27,730개</div>
       <ul><li>사진 가림·개인정보 마스킹</li><li>LLM 구조화: 유형·시설·증상·위험</li><li>텍스트 임베딩 저장</li></ul>
     </div></div>
     <div class="stage"><div class="card">
       <div class="k">STEP 2 · 후보 선정</div><div class="t">공간·시간·유형 필터</div>
-      <div class="big">220<small>쌍</small></div><div class="cap">전체 쌍의 0.8%만 남김</div>
+      <div class="big">212<small>쌍</small></div><div class="cap">전체 쌍의 0.8%만 남김</div>
       <ul><li>400m 이내 (PostGIS)</li><li>14일 이내</li><li>같은 원인일 수 있는 유형 조합</li></ul>
     </div></div>
     <div class="stage"><div class="card">
       <div class="k">STEP 3 · 규칙 점수</div><div class="t">AI 판단 대상 선별</div>
-      <div class="big">154<small>쌍</small></div><div class="cap">규칙 점수 0.5 이상</div>
+      <div class="big">148<small>쌍</small></div><div class="cap">규칙 점수 0.5 이상</div>
       <ul><li>의미 유사도 0.45</li><li>거리 0.20 · 시간 0.15</li><li>유형 호환 0.20</li></ul>
     </div></div>
     <div class="stage"><div class="card ai">
       <div class="k">STEP 4 · AI 판단</div><div class="t">공통 원인 관계</div>
-      <div class="big">87<small>쌍</small></div><div class="cap">연관 있음·확신도 0.6 이상</div>
-      <ul><li>LLM이 원인 관계·근거 작성</li><li>연관 없음 38 · 판단 보류 28</li><li>한 쌍으로만 이어진 약한 연결 제거 → 83쌍</li></ul>
+      <div class="big">81<small>쌍</small></div><div class="cap">연관 있음·확신도 0.6 이상</div>
+      <ul><li>LLM이 원인 관계·근거 작성</li><li>연관 없음 38 · 판단 보류 28</li><li>한 쌍으로만 이어진 약한 연결 제거 → 78쌍</li></ul>
     </div></div>
     <div class="stage"><div class="card">
       <div class="k">STEP 5 · 그룹화</div><div class="t">이상징후 그룹</div>
-      <div class="big">16<small>개</small></div><div class="cap">신고 62건이 연결됨</div>
+      <div class="big">16<small>개</small></div><div class="cap">신고 61건이 연결됨</div>
       <ul><li>요인별 위험 점수 0~100</li><li>원인 추정·권고·점검 항목</li><li>담당 부서 추천</li></ul>
     </div></div>
     <div class="stage"><div class="card human">
