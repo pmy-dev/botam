@@ -1,6 +1,10 @@
-<section class="page"><header class="rhead"><span>보탬 · 잠재 도시문제 조기발견 AI 서비스</span><span>Ⅲ. PROTOTYPE</span></header>
+<section class="page"><header class="rhead"><span>보탬 · 잠재 도시문제 조기발견 AI 서비스</span><span>Ⅲ. DATA</span></header>
 <div class="page-body">
-<div class="section-heading"><div class="kicker">Ⅲ / 시제품 화면 · 관리자 대시보드</div><h2>흩어진 신고를<br/>하나의 이상징후로.</h2><p class="intro">시나리오의 산책로 배수 불량 의심 그룹을 담당자가 확인하는 화면입니다.</p></div>
-<figure class="figure shot"><div class="figure-head"><b>이상징후 상세</b><span>관리자 대시보드</span></div><img src="img/a_cluster.jpg" alt="관리자 대시보드 이상징후 상세 화면: AI 요약, 위험도 산출 근거, 연결된 신고 표"><figcaption class="caption"><strong>AI 요약·위험도 근거·연결된 신고를 한 화면에서 확인하고 담당자가 판단</strong><span>시제품 화면 · 시연용 가상 데이터</span></figcaption></figure>
+<div class="section-heading"><div class="kicker">Ⅲ / 3-6 계속 · 신규 수집 데이터</div><h2>새로 모으는 데이터는 3종,<br/>필수는 신고 하나.</h2></div>
+<div class="fstat nd3"><div><b>3</b><span>신규 수집 데이터</span></div><div class="ok"><b>1</b><span>필수 · 시민 신고</span></div><div><b>2</b><span>선택 · 별도 동의</span></div></div>
+<div class="nd"><div class="ndl"><span class="tg new">필수</span><strong>시민 신고</strong><small>내용·위치·사진</small><div class="ndm"><span>개인정보 · <b>있음(사진·위치)</b></span><span>확보 · 시민 신고 웹앱</span><span>활용 · 연관 분석, 이상징후 탐지</span></div></div><div class="ndr"><div class="ndh">보호 조치</div><ul><li>사진 업로드 즉시 얼굴·번호판 자동 흐림, 촬영 위치 등 사진 정보(EXIF) 삭제, 원본 미저장</li><li>사진은 담당 공무원만 열람</li><li>외부 AI 전송 전 전화번호·주민번호·이메일·계좌·차량번호·동호수 마스킹</li><li>시민 공개 위치는 약 10m 단위</li></ul><div class="ndk"><b>보관</b> 처리 완료·취소 1년 후 사진 삭제, 본문은 요약만, 위치는 약 100m 단위</div></div></div>
+<div class="nd"><div class="ndl"><span class="tg old">선택</span><strong>회원 정보</strong><small>닉네임·휴대전화·비밀번호</small><div class="ndm"><span>개인정보 · <b>있음</b></span><span>확보 · 시민 신고 웹앱(별도 동의)</span><span>활용 · 로그인, 내 신고 모아 보기, 보탬 점수 적립</span></div></div><div class="ndr"><div class="ndh">보호 조치</div><ul><li>휴대전화 암호화, 비밀번호 단방향 해시</li><li>보탬 점수는 본인만 보고 배지별 인원만 공개</li></ul><div class="ndk"><b>보관</b> 탈퇴 시 즉시 삭제 (신고는 계정과 분리해 보존)</div></div></div>
+<div class="nd"><div class="ndl"><span class="tg old">선택</span><strong>알림 연락처</strong><small>처리 결과 알림용</small><div class="ndm"><span>개인정보 · <b>있음</b></span><span>확보 · 시민 신고 웹앱(별도 동의)</span><span>활용 · 처리 결과 알림</span></div></div><div class="ndr"><div class="ndh">보호 조치</div><ul><li>연락처 AES 암호화 저장</li><li>외부 연계 데이터(GeoJSON)에서 제외</li></ul><div class="ndk"><b>보관</b> 처리 완료·취소 1년 후 매일 자동 삭제</div></div></div>
+<p class="nd-note">회원가입 없이도 접수번호·조회용 비밀번호(해시 저장)로 내 신고를 조회할 수 있습니다.</p>
 </div>
 <footer class="rfoot"><span>보탬 기술·적용계획서</span><span class="pno"></span></footer></section>

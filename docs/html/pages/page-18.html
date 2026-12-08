@@ -1,6 +1,11 @@
-<section class="page"><header class="rhead"><span>보탬 · 잠재 도시문제 조기발견 AI 서비스</span><span>Ⅲ. PROTOTYPE</span></header>
+<section class="page"><header class="rhead"><span>보탬 · 잠재 도시문제 조기발견 AI 서비스</span><span>Ⅲ. PRIVACY</span></header>
 <div class="page-body">
-<div class="section-heading"><div class="kicker">Ⅲ / 시제품 화면 · 관리자 대시보드</div><h2>호우가 오기 전에<br/>점검할 곳을 고릅니다.</h2></div>
-<figure class="figure shot"><div class="figure-head"><b>디지털트윈 시뮬레이션</b><span>재난 · 집중호우</span></div><img src="img/a_sim.jpg" alt="디지털트윈 시뮬레이션 화면: 집중호우 시간당 50mm 시나리오의 영향 구역 지도와 AI 권고 사전 조치"><figcaption class="caption"><strong>영향 구역·우선순위·관련 시설물과 AI 권고 사전 조치를 산정하고 업무 초안으로 넘김</strong><span>시제품 화면 · 시연용 가상 데이터</span></figcaption></figure>
+<div class="section-heading"><div class="kicker">Ⅲ / 3-6 계속 · 개인정보 보호 대책</div><h2>모으는 순간부터<br/>지우는 날까지.</h2></div>
+<div class="pkey"><div><b>0</b><span>원본 사진 저장</span></div><div><b>6</b><small>종</small><span>AI 전송 전 마스킹 항목</span></div><div><b>10</b><small>m</small><span>시민 공개 위치 단위</span></div><div><b>1</b><small>년</small><span>처리 후 자동 파기</span></div></div>
+<div class="lc"><div class="lcl"><span class="dot">1</span><strong>수집</strong><small>신고할 때</small></div><div class="lcr"><div class="lch">수집·이용 근거</div><ul><li>신고 접수 시 수집 항목·목적·보유기간을 안내하고 동의를 받음</li><li>연락처는 선택 항목으로 별도 동의</li><li>회원가입 없이 접수번호·조회용 비밀번호(해시 저장)로 조회</li><li>회원가입은 선택: 휴대전화 암호화, 비밀번호 단방향 해시, 탈퇴 시 즉시 삭제(신고는 계정과 분리해 보존)</li></ul></div></div>
+<div class="lc"><div class="lcl"><span class="dot">2</span><strong>비식별</strong><small>업로드 즉시</small></div><div class="lcr"><div class="lch">비식별화</div><ul><li>사진 얼굴·번호판 자동 흐림, 촬영 위치 등 사진 정보(EXIF) 삭제, 원본은 저장하지 않음</li><li>자동 인식 누락에 대비해 사진은 담당 공무원만 열람</li><li>외부 AI로 보내기 전 전화번호·주민번호·이메일·계좌·차량번호·동호수 마스킹</li><li>외부 연계 데이터(GeoJSON)에는 본문·연락처·사진 제외</li><li>시민 공개 현황은 집계·제목만, 보탬 점수는 본인만(배지별 인원만 공개), 신고 위치는 약 10m 단위</li></ul></div></div>
+<div class="lc"><div class="lcl"><span class="dot">3</span><strong>보관·보안</strong><small>운영 중</small></div><div class="lcr"><div class="lch">보안 대책</div><ul><li>연락처 AES 암호화</li><li>관리자 로그인·역할 권한(관리자/담당자)</li><li>로그인·내보내기·파기 감사 기록</li><li>신고 도배 방지, 운영 시 TLS 적용</li></ul></div></div>
+<div class="lc end"><div class="lcl"><span class="dot">4</span><strong>파기</strong><small>처리 완료·취소 1년 후</small></div><div class="lcr"><div class="lch">보관 기간</div><ul><li>매일 자동으로 사진·연락처 삭제</li><li>본문은 요약만 남기고 위치는 약 100m 단위로 낮춤</li></ul></div></div>
+
 </div>
 <footer class="rfoot"><span>보탬 기술·적용계획서</span><span class="pno"></span></footer></section>

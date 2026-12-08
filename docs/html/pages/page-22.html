@@ -1,13 +1,7 @@
-<section class="page"><header class="rhead"><span>보탬 · 잠재 도시문제 조기발견 AI 서비스</span><span>Ⅳ. RESOURCES &amp; RISK</span></header>
+<section class="page"><header class="rhead"><span>보탬 · 잠재 도시문제 조기발견 AI 서비스</span><span>Ⅲ. PROTOTYPE</span></header>
 <div class="page-body">
-<div class="section-heading"><div class="kicker">Ⅳ / 4-2 소요 자원 · 4-3 예상 리스크와 대응방안</div><h2>필요한 자원과<br/>미리 막을 위험.</h2></div>
-<div class="block"><h3>4-2 소요 자원</h3><table class="tbl kv"><thead><tr><th scope="col">구분</th><th scope="col">내용</th></tr></thead><tbody><tr><th scope="row">장비</th><td>공공 클라우드 서버(DB·API·분석), AI(LLM·임베딩) API 사용료, 문자·알림톡 발송, 지도 API</td></tr><tr><th scope="row">투입 인력</th><td>AI·백엔드 개발 1명, 프론트엔드 1명, 실증 운영·현장 협의 1명</td></tr><tr><th scope="row">협력 기관</th><td>부산광역시 스마트시티 담당 부서, 강서구청(민원·도로·하수·안전 부서), 에코델타시티 사업시행자(K-water·부산도시공사), 스마트시티랩</td></tr><tr><th scope="row">필요 인프라</th><td>시설물 대장(빗물받이·맨홀·보도·가로등), 신고 QR 게시 공간(스마트폴·단지 게시판), 디지털도시 플랫폼·디지털트윈(도로망·하수관망) 연계 API</td></tr></tbody></table></div>
-<div class="block"><h3>4-3 예상 리스크와 대응방안</h3></div>
-<div class="risk-row"><span class="num">기술</span><strong>LLM 오판·오연결</strong><span>규칙 점수로 후보를 먼저 거르고 확신도 기준·약한 연결 제거를 적용하며, 모든 결과를 '후보'로 표시해 담당자가 확정. 판단 결과를 기준값 보정에 반영</span></div>
-<div class="risk-row"><span class="num">기술</span><strong>사진 자동 가림 누락</strong><span>사진은 담당자만 열람하고 실증 사진으로 검출 성능을 측정해 모델 교체</span></div>
-<div class="risk-row"><span class="num">법·제도</span><strong>외부 AI 이용 시 개인정보</strong><span>전송 전 마스킹, 공공 도입 시 국내 리전·내부 설치형 모델로 교체할 수 있게 AI 연동부 분리(공급자 전환 기능 구현)</span></div>
-<div class="risk-row"><span class="num">법·제도</span><strong>기존 민원 체계와 이중 운영</strong><span>공식 접수를 대체하지 않는 분석·조기경보 보조 도구로 운영하고 기존 채널 민원을 가져와 함께 분석</span></div>
-<div class="risk-row"><span class="num">안전</span><strong>AI가 위험 신고를 놓치거나 늦게 묶음</strong><span>AI 결과와 별개로 모든 신고가 담당자 검토 목록에 오르고, 업무 미배정 고위험·기한 초과 업무는 즉시 경보</span></div>
-<div class="risk-row"><span class="num">운영</span><strong>시민 참여 저조</strong><span>QR 신고·일괄 회신으로 참여 유도, 부산 소재 기업으로 현장 대응 직접 수행</span></div>
+<div class="section-heading"><div class="kicker">Ⅲ / 시제품 화면 · 관리자 대시보드</div><h2>성과지표를<br/>운영 데이터로 실측합니다.</h2><p class="intro">성과를 따로 보고서로 만들지 않고, 계획서 5-1의 정량 지표 7종을 같은 산식으로 운영 데이터에서 바로 계산하는 화면입니다.</p></div>
+<figure class="figure shot anno"><div class="annowrap"><img src="img/a_kpi.jpg" alt="성과지표 화면: 목표 달성 6/7, 목표 미달 0, 기준값 수집 중 1, 측정 전 0, 지표 7종 카드"><span class="am" style="left:19.5%;top:17%">1</span><span class="am" style="left:19.5%;top:30%">2</span><span class="am" style="left:43.6%;top:41.8%">3</span><span class="am" style="left:43.6%;top:48.6%">4</span><span class="am" style="left:19.5%;top:86%">5</span></div></figure>
+<div class="anno-list one"><div><span class="am s">1</span><p><b>달성 현황</b> 7종 중 목표 달성 6, 목표 미달 0, 기준값 수집 중 1, 측정 전 0을 한눈에 표시</p></div><div><span class="am s">2</span><p><b>지표 카드</b> 지표마다 실측값·목표·목표선이 있는 막대와 계산에 쓴 건수(예: 검토한 연결 56쌍, 이상징후 그룹 16개)를 표시</p></div><div><span class="am s">3</span><p><b>산식·근거</b> 카드마다 '산식·근거'로 어떤 데이터를 어떻게 계산했는지 확인</p></div><div><span class="am s">4</span><p><b>기준값 수집 중</b> 착수 시간은 85.2시간(점검 업무 9건 중앙값)으로 측정했지만, 단축률은 실증 전 부산시 처리 기록이 있어야 계산하므로 달성으로 표시하지 않음</p></div><div><span class="am s">5</span><p><b>데이터 안내</b> 지금 값은 시연용 가상 데이터로 계산한 것이며, 실증에서는 같은 산식을 실제 신고·처리 기록에 적용</p></div><div class="more"><span class="am s">+</span><p><b>원칙</b> 데이터가 없으면 숫자를 만들지 않고 '측정 전'으로 둠 (화면 상단 안내 문구)</p></div></div>
 </div>
 <footer class="rfoot"><span>보탬 기술·적용계획서</span><span class="pno"></span></footer></section>

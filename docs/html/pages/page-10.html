@@ -1,7 +1,17 @@
 <section class="page"><header class="rhead"><span>보탬 · 잠재 도시문제 조기발견 AI 서비스</span><span>Ⅲ. FEATURES</span></header>
 <div class="page-body">
-<div class="section-heading"><div class="kicker">Ⅲ / 3-3 주요 기능</div><h2>분석부터 회신까지,<br/>기능 17개.</h2><p class="intro">기능을 역할별로 묶었습니다. 문자·알림톡 발송과 기존 민원 채널 연계를 뺀 모든 기능이 시제품에 구현되어 시험을 마쳤습니다.</p></div>
-<div class="block"><h3>분석·판단</h3><table class="tbl feat"><thead><tr><th scope="col">기능명</th><th scope="col">설명</th><th scope="col">구현단계</th></tr></thead><tbody><tr><th scope="row">신고 연관 분석</th><td>신고 쌍의 의미·거리·시간·유형 점수와 LLM 판단으로 공통 원인 신고를 이상징후 그룹으로 연결</td><td>시제품·시험</td></tr><tr><th scope="row">위험도·근거 공개</th><td>그룹별 위험 점수(0~100)와 점수를 구성한 요인, 신고 쌍별 연결 근거를 공개</td><td>시제품·시험</td></tr><tr><th scope="row">대응 권고·점검 항목</th><td>원인 추정, 권고 조치, 유형·주변 시설물별 현장 점검 항목, 담당 부서 자동 제시</td><td>시제품·시험</td></tr><tr><th scope="row">관리자 판단·병합·분리</th><td>연관 인정·오탐·연결 해제·병합·분리. 판단은 재분석 후에도 유지되고 이력에 기록</td><td>시제품·시험</td></tr></tbody></table></div>
-<div class="block"><h3>업무·자동화</h3><table class="tbl feat"><thead><tr><th scope="col">기능명</th><th scope="col">설명</th><th scope="col">구현단계</th></tr></thead><tbody><tr><th scope="row">업무 처리·시민 회신</th><td>점검 업무 배정·상태 관리·점검 항목 체크, 완료 시 관련 신고 일괄 처리와 시민 회신</td><td>시제품·시험</td></tr><tr><th scope="row">AI 시민 회신 초안</th><td>체크한 점검 항목·현장 메모에 있는 사실만으로 회신문 작성, 담당자가 고쳐서 발송</td><td>시제품·시험</td></tr><tr><th scope="row">AI 자율 운용(승인형)</th><td>고위험 업무 미배정·강우 예보·시뮬레이션 결과 조건에서 AI가 업무 초안 생성, 담당자 승인 시 업무화, 반려 7일 재생성 금지</td><td>시제품·시험</td></tr><tr><th scope="row">디지털트윈 시뮬레이션</th><td>재난(집중호우 5단계)·교통(공사 차량·도로 통제 3단계) 시나리오별 영향 구역·시설물·사전 조치·예상 점검 시간 산정</td><td>시제품·시험</td></tr><tr><th scope="row">정책 수요 리포트</th><td>반복·구조적 문제를 정책·예산·정비 수요로 정리(부산시 민원 통계를 기준선으로 활용), 보고서 인쇄·PDF</td><td>시제품·시험</td></tr><tr><th scope="row">성과지표 자동 측정</th><td>5-1 정량 지표 7종을 같은 산식으로 운영 데이터에서 실측하고 근거 건수·산식 공개</td><td>시제품·시험</td></tr></tbody></table></div>
+<div class="section-heading"><div class="kicker">Ⅲ / 3-3 주요 기능</div><h2>분석부터 회신까지,<br/>기능 17개.</h2></div>
+<div class="fstat"><div><b>17</b><span>전체 기능</span></div><div class="ok"><b>15</b><span>시제품 구현·시험</span></div><div><b>2</b><span>설계 완료 · 실증 시 연동</span></div></div>
+<div class="figure-head bg-h"><b>기능 지도</b><span>시민 신고에서 분석·업무를 거쳐 다시 시민에게</span></div>
+<div class="fmap" role="img" aria-label="시민 참여 기능 3개가 신고를 분석·판단 기능 4개로 보내고, 업무·자동화 기능 6개가 처리한 뒤 시민에게 회신한다. 보호·연계 기능 4개가 전 과정을 받친다">
+<div class="frow"><div class="fg"><div class="fgh"><strong>시민 참여</strong><b>3</b></div><ul><li>작성 중 유사 신고 안내</li><li>시민 참여 리워드 '나의 보탬'</li><li>우리 동네 처리 현황 공개</li></ul></div><span class="far">→<small>신고</small></span><div class="fg core"><div class="fgh"><strong>분석·판단</strong><b>4</b></div><ul><li>신고 연관 분석</li><li>위험도·근거 공개</li><li>대응 권고·점검 항목</li><li>관리자 판단·병합·분리</li></ul></div><span class="far">→<small>이상징후</small></span><div class="fg"><div class="fgh"><strong>업무·자동화</strong><b>6</b></div><ul><li>업무 처리·시민 회신</li><li>AI 시민 회신 초안</li><li>AI 자율 운용(승인형)</li><li>디지털트윈 시뮬레이션</li><li>정책 수요 리포트</li><li>성과지표 자동 측정</li></ul></div></div>
+<div class="fback"><span>←</span> 처리 결과 회신 · 우리 동네 처리 현황 공개 · 확인·처리된 신고에 보탬 점수</div>
+<div class="fg base"><div class="fgh"><strong>보호·연계 · 전 과정 공통</strong><b>4</b></div><ul><li>개인정보 보호</li><li>디지털트윈 연계</li><li class="pl">문자·알림톡 발송 <em>설계완료</em></li><li class="pl">기존 민원 채널 연계 <em>설계완료</em></li></ul></div>
+</div>
+<div class="figure-head bg-h"><b>분석·판단 4개 기능</b><span>처리 순서 · 모두 시제품·시험</span></div>
+<div class="fstep"><span class="sn">1</span><strong>신고 연관 분석</strong><p>신고 쌍의 의미·거리·시간·유형 점수와 LLM 판단으로 공통 원인 신고를 이상징후 그룹으로 연결</p></div>
+<div class="fstep"><span class="sn">2</span><strong>위험도·근거 공개</strong><p>그룹별 위험 점수(0~100)와 점수를 구성한 요인, 신고 쌍별 연결 근거를 공개</p></div>
+<div class="fstep"><span class="sn">3</span><strong>대응 권고·점검 항목</strong><p>원인 추정, 권고 조치, 유형·주변 시설물별 현장 점검 항목, 담당 부서 자동 제시</p></div>
+<div class="fstep"><span class="sn">4</span><strong>관리자 판단·병합·분리</strong><p>연관 인정·오탐·연결 해제·병합·분리. 판단은 재분석 후에도 유지되고 이력에 기록</p></div>
 </div>
 <footer class="rfoot"><span>보탬 기술·적용계획서</span><span class="pno"></span></footer></section>
