@@ -1,9 +1,10 @@
+import { fileURLToPath } from "node:url";
 // 스크린샷을 설명과 함께 PDF 한 파일로 묶기 (Edge 인쇄 엔진 사용)
 //   node scripts/make-pdf.mjs
 import { chromium } from "playwright-core";
 import { readFileSync, writeFileSync } from "node:fs";
 
-const DIR = "C:/python/signal/screenshots/";
+const DIR = fileURLToPath(new URL("../../screenshots/", import.meta.url)).replaceAll("\\", "/");
 const OUT = `${DIR}보탬_화면설계_시제품.pdf`;
 const img = (f) => `data:image/png;base64,${readFileSync(DIR + f).toString("base64")}`;
 
