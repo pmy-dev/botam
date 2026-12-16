@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>보탬 · AI 도시행정 플랫폼 시연</title>
+<meta name="description" content="흩어진 시민 신고에서 같은 원인을 찾아내는 AI 도시행정 플랫폼 '보탬'의 시연 영상과 화면">
+<meta property="og:title" content="보탬 · AI 도시행정 플랫폼 시연">
+<meta property="og:description" content="시민 신고 PWA · 관리자 대시보드 · LLM 연관 분석 엔진 (3분 시연 영상)">
+<meta property="og:image" content="img/s01.jpg">
+<link rel="icon" href="img/icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Pretendard Variable", Pretendard, system-ui, sans-serif; background: #f6f8f5; color: #10221f; letter-spacing: -0.02em; word-break: keep-all; }
+  header { background: #073f39; color: #fff; padding: 56px 20px 72px; text-align: center; }
+  .tag { display: inline-block; font-size: 14px; font-weight: 700; color: #7fe0cc; border: 1px solid rgba(127,224,204,.4); padding: 5px 12px; border-radius: 999px; }
+  h1 { font-size: clamp(30px, 5vw, 48px); font-weight: 800; line-height: 1.25; margin-top: 18px; letter-spacing: -0.035em; }
+  h1 em { font-style: normal; color: #7fe0cc; }
+  header p { color: #b9d6cf; font-size: 17px; margin-top: 14px; line-height: 1.6; }
+  .stats { display: flex; justify-content: center; flex-wrap: wrap; gap: 14px 40px; margin-top: 30px; }
+  .stats strong { display: block; font-size: 30px; font-weight: 800; }
+  .stats span { font-size: 14px; color: #9cc9bf; }
+  main { max-width: 1100px; margin: -44px auto 0; padding: 0 16px 60px; }
+  .video { background: #000; border-radius: 18px; overflow: hidden; box-shadow: 0 24px 60px rgba(7,63,57,.25); }
+  video { display: block; width: 100%; height: auto; }
+  .cap { text-align: center; color: #55655f; font-size: 14px; margin: 14px 0 50px; }
+  h2 { font-size: 26px; font-weight: 800; margin: 0 0 18px; }
+  .slides img { display: block; width: 100%; height: auto; border-radius: 14px; margin-bottom: 22px; box-shadow: 0 8px 26px rgba(7,63,57,.10); }
+  .stack { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 40px; }
+  .stack span { background: #d7f0ea; color: #073f39; font-weight: 700; font-size: 14px; padding: 6px 12px; border-radius: 9px; }
+  footer { text-align: center; color: #8a9893; font-size: 13px; padding: 0 16px 40px; line-height: 1.7; }
+</style>
+</head>
+<body>
+<header>
+  <span class="tag">AI 도시행정 플랫폼 · 보탬</span>
+  <h1>흩어진 시민 신고에서<br><em>도시문제의 신호</em>를 먼저 찾습니다</h1>
+  <p>시민 신고 웹앱(PWA) · 관리자 대시보드 · LLM 연관 분석 엔진<br>기획 · 디자인 · 개발 1인 풀스택, 2주</p>
+  <div class="stats">
+    <div><strong>0.94</strong><span>AI 연관 분석 F1</span></div>
+    <div><strong>0 / 12</strong><span>인접 신고 오연결</span></div>
+    <div><strong>16 / 16</strong><span>숨은 문제 발견</span></div>
+    <div><strong>76</strong><span>REST API</span></div>
+  </div>
+</header>
+<main>
+  <div class="video">
+    <video controls playsinline preload="metadata" poster="poster.jpg">
+      <source src="demo.mp4" type="video/mp4">
+      브라우저가 영상 재생을 지원하지 않습니다. <a href="demo.mp4">영상 내려받기</a>
+    </video>
+  </div>
+  <p class="cap">3분 시연 영상 · 시민 신고 → AI 연관 분석 → 담당자 판단·현장 점검 → 시민 회신까지 (소리 없음)</p>
+
+  <h2>사용 기술</h2>
+  <div class="stack"><span>React</span><span>TypeScript</span><span>Tailwind CSS</span><span>Leaflet</span><span>FastAPI</span><span>Python</span><span>PostgreSQL</span><span>PostGIS</span><span>pgvector</span><span>OpenAI · Claude LLM</span><span>OpenCV</span><span>Docker</span><span>PWA</span></div>
+
+  <h2>한눈에 보기</h2>
+  <div class="slides">
+    <img src="img/s01.jpg" alt="보탬 소개" loading="lazy">
+    <img src="img/s02.jpg" alt="문제와 해결: 따로 들어온 신고 6건을 하나의 잠재 문제로" loading="lazy">
+    <img src="img/s03.jpg" alt="AI 연관 분석 엔진 5단계와 성능" loading="lazy">
+    <img src="img/s04.jpg" alt="관리자 대시보드: 지도관제와 이상징후 상세" loading="lazy">
+    <img src="img/s05.jpg" alt="시민 신고 웹앱 화면" loading="lazy">
+    <img src="img/s06.jpg" alt="디지털트윈 시뮬레이션과 성과지표" loading="lazy">
+    <img src="img/s07.jpg" alt="설계와 기술 스택" loading="lazy">
+  </div>
+</main>
+<footer>시연 화면의 신고·업무 데이터는 모두 가상 데이터입니다.<br>기상청 단기예보 · 부산시 민원 통계 OpenAPI · VWorld 지도는 실제로 연동했습니다.</footer>
+</body>
+</html>
